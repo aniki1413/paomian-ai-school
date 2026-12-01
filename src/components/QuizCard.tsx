@@ -1,0 +1,84 @@
+import { useRef, useState } from "react";
+import type { Question } from "../game/quizzes";
+import { BackIcon } from "./icons";
+
+export function QuizCard({
+  title,
+  remember,
+  boss,
+  questions,
+  onBack,
+  onDone,
+}: {
+  title: string;
+  remember: string;
+  boss?: boolean;
+  questions: Question[];
+  onBack: () => void;
+  onDone: (correct: number, total: number) => void;
+}) {
+  const [index, setIndex] = useState(0);
+  const [picked, setPicked] = useState<string | null>(null);
+  const correctRef = useRef(0);
+  const question = questions[index];
+  const last = index >= questions.length - 1;
+
+  function choose(id: string) {
+    if (picked) return;
+    setPicked(id);
+    if (question.choices.find((item) => item.id === id)?.correct) correctRef.current += 1;
+  }
+
+  function next() {
+    if (!picked) return;
+    if (last) {
+      onDone(correctRef.current, questions.length);
+      return;
+    }
+    setIndex((value) => value + 1);
+    setPicked(null);
+  }
+
+  return (
+    <section className="page stack">
+      <header className="topbar">
+        <button type="button" className="btn-ghost icon-btn" onClick={onBack} aria-label="回到地圖">
+          <BackIcon />
+        </button>
+        <div style={{ flex: 1 }}>
+          <p className="kicker">{boss ? "章節考" : "小考"} · 沒有配音</p>
+          <h1 style={{ fontSize: "1.35rem" }}>{title}</h1>
+        </div>
+      </header>
+      <p className="notice">{remember}</p>
+      <p className="muted" style={{ margin: 0, fontWeight: 800 }}>
+        第 {index + 1} / {questions.length} 題
+      </p>
+      <h2 style={{ margin: 0, fontSize: "1.25rem", lineHeight: 1.45 }}>{question.prompt}</h2>
+      <div className="stack">
+        {question.choices.map((choice) => {
+          const state = !picked ? "" : choice.correct ? "choice-good" : choice.id === picked ? "choice-bad" : "";
+          return (
+            <button
+              key={choice.id}
+              type="button"
+              className={`choice ${state}`}
+              disabled={Boolean(picked)}
+              onClick={() => choose(choice.id)}
+            >
+              {choice.label}
+            </button>
+          );
+        })}
+      </div>
+      {picked ? (
+        <div className="sticker" style={{ padding: "0.8rem 0.9rem" }}>
+          <p style={{ margin: 0, fontWeight: 800, lineHeight: 1.5 }}>{question.explain}</p>
+        </div>
+      ) : null}
+      <button type="button" className="btn-main btn-block" disabled={!picked} onClick={next}>
+        {last ? "看結果" : "下一題"}
+      </button>
+    </section>
+  );
+}
