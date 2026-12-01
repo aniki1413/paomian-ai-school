@@ -1,6 +1,9 @@
-import { expect, test, type Page } from "@playwright/test";
+import { copyFileSync, mkdirSync } from "node:fs";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { QUIZZES } from "../src/game/quizzes";
 import type { LessonId } from "../src/game/types";
+
+const SHOT_DIR = "e2e/artifacts";
 
 const LESSONS: LessonId[] = ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"];
 
@@ -9,8 +12,24 @@ async function expectNoOverflow(page: Page) {
   expect(extra).toBeLessThanOrEqual(1);
 }
 
+async function expectOneLine(target: Locator) {
+  const lines = await target.evaluate((el) => {
+    const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
+    return Math.round(el.getBoundingClientRect().height / lineHeight);
+  });
+  expect(lines).toBeLessThanOrEqual(1);
+}
+
 async function shot(page: Page, name: string) {
-  await page.screenshot({ path: `/opt/cursor/artifacts/${name}.png`, fullPage: true });
+  mkdirSync(SHOT_DIR, { recursive: true });
+  const file = `${SHOT_DIR}/${name}.png`;
+  await page.screenshot({ path: file, fullPage: true });
+  try {
+    mkdirSync("/opt/cursor/artifacts", { recursive: true });
+    copyFileSync(file, `/opt/cursor/artifacts/${name}.png`);
+  } catch {
+    // The report folder is only there in the cloud agent.
+  }
 }
 
 async function dismissSponsor(page: Page) {
@@ -49,6 +68,8 @@ async function playAllLessons(page: Page, width: number) {
     await expectNoOverflow(page);
     await shot(page, "03-scene-360");
     await expect(page.locator(".stage")).toHaveAttribute("data-speaker", "narrator");
+    await expect(page.locator("[data-narrator-art] img")).toHaveCount(2);
+    await expectOneLine(page.locator(".screen-title"));
     await page.getByRole("button", { name: "下一句" }).click();
     await expect(page.locator(".stage")).toHaveAttribute("data-speaker", "ligan");
     await expect(page.locator(".stage")).toHaveAttribute("data-audio", "");
@@ -69,6 +90,7 @@ async function playAllLessons(page: Page, width: number) {
     }
     if (id === "a1" && width === 360) {
       await expectNoOverflow(page);
+      await expectOneLine(page.locator(".screen-title"));
       await shot(page, "04-quiz-360");
     }
     await aceQuiz(page, id);
@@ -148,7 +170,12 @@ test.describe("phone widths", () => {
       await dismissSponsor(page);
       await expect(page.getByRole("heading", { name: "AI 小學堂" })).toBeVisible();
       await expectNoOverflow(page);
-      if (width === 360) await shot(page, "02-map-360");
+      if (width === 360) {
+        await shot(page, "02-map-360");
+        const columns = await page.locator(".level-grid").first().evaluate((el) => getComputedStyle(el).gridTemplateColumns);
+        expect(columns.trim().split(/\s+/)).toHaveLength(1);
+        await expectOneLine(page.locator(".level-name", { hasText: "寫一張個性卡片" }));
+      }
 
       await playAllLessons(page, width);
       await playWorkshops(page, width);
@@ -171,7 +198,12 @@ test("external sponsor link asks before it opens", async ({ page }) => {
   await page.getByRole("button", { name: "開始闖關" }).click();
   await page.getByRole("button", { name: "泡麵把拔自肥廣告時間" }).click();
   await page.getByRole("button", { name: "到泡mi中古車粉絲專頁（家長）" }).click({ timeout: 12_000 });
-  await expect(page.getByRole("heading", { name: "即將離開遊戲" })).toBeVisible();
+  const leave = page.getByRole("dialog", { name: "即將離開遊戲" });
+  await expect(leave).toBeVisible();
+  await expect(page.getByRole("heading", { name: "給爸爸媽媽的小通知" })).toHaveCount(0);
+  await expect(leave.getByRole("button").nth(0)).toHaveText("留在遊戲");
+  await expect(leave.getByRole("button", { name: "留在遊戲" })).toHaveClass(/btn-main/);
+  await expect(leave.getByRole("button", { name: "確定前往" })).toHaveClass(/btn-ghost/);
   await shot(page, "09-confirm-360");
   await page.getByRole("button", { name: "留在遊戲" }).click();
   await expect(page.getByRole("heading", { name: "即將離開遊戲" })).toHaveCount(0);

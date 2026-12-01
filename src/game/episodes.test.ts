@@ -3,7 +3,7 @@ import { BUDDIES } from "./content";
 import { EPISODES } from "./episodes";
 import { QUIZZES } from "./quizzes";
 import { starsForQuiz } from "./stars";
-import { isCharacterSpeaker, shouldPlayVoice } from "./voice";
+import { isCharacterSpeaker, shouldPlayVoice, voiceUrl } from "./voice";
 
 const LINES = [
   "桌上這個會發亮的盒子，是新朋友嗎？",
@@ -92,6 +92,14 @@ describe("quizzes and stars", () => {
     expect(starsForQuiz(3, 5)).toBe(2);
     expect(starsForQuiz(2, 5)).toBe(1);
     expect(starsForQuiz(0, 4)).toBe(1);
+  });
+
+  it("prefixes lesson audio with the site base path", () => {
+    expect(voiceUrl("/voices/a1.mp3", "/paomian-ai-school/")).toBe("/paomian-ai-school/voices/a1.mp3");
+    expect(voiceUrl("voices/a1.mp3", "/paomian-ai-school/")).toBe("/paomian-ai-school/voices/a1.mp3");
+    expect(voiceUrl("/paomian-ai-school/voices/a1.mp3", "/paomian-ai-school/")).toBe("/paomian-ai-school/voices/a1.mp3");
+    expect(voiceUrl("", "/paomian-ai-school/")).toBe("");
+    expect(voiceUrl("https://example.com/a.mp3", "/paomian-ai-school/")).toBe("https://example.com/a.mp3");
   });
 
   it("keeps the character names identical to stock-school", () => {

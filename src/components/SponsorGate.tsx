@@ -37,7 +37,8 @@ export function SponsorGate({ ad, onDone }: { ad: SponsorAd; onDone: () => void 
   }, [phase, onDone]);
 
   return (
-    <div className="overlay" role="presentation">
+    <>
+    <div className="overlay" role="presentation" hidden={askLink}>
       {phase === "offer" ? (
         <div className="sticker dialog" role="dialog" aria-modal="true" aria-labelledby="sponsor-offer-title">
           <div className="row" style={{ alignItems: "flex-end" }}>
@@ -73,25 +74,26 @@ export function SponsorGate({ ad, onDone }: { ad: SponsorAd; onDone: () => void 
           }}
         />
       )}
-      {askLink && link ? (
-        <ConfirmDialog
-          title="即將離開遊戲"
-          body="你即將前往外部網站（泡麵的 Facebook 粉絲專頁）。小朋友請先問過爸爸媽媽喔！"
-          confirmLabel="確定前往"
-          cancelLabel="留在遊戲"
-          onCancel={() => setAskLink(false)}
-          onConfirm={() => {
-            const opened = window.open(link, "_blank", "noopener,noreferrer");
-            if (opened) setAskLink(false);
-          }}
-          extra={
-            <button type="button" className="btn-ghost btn-block" onClick={() => void copyLink()}>
-              {copied ? "已複製" : "複製網址"}
-            </button>
-          }
-        />
-      ) : null}
     </div>
+    {askLink && link ? (
+      <ConfirmDialog
+        title="即將離開遊戲"
+        body="你即將前往外部網站（泡麵的 Facebook 粉絲專頁）。小朋友請先問過爸爸媽媽喔！"
+        confirmLabel="確定前往"
+        cancelLabel="留在遊戲"
+        onCancel={() => setAskLink(false)}
+        onConfirm={() => {
+          const opened = window.open(link, "_blank", "noopener,noreferrer");
+          if (opened) setAskLink(false);
+        }}
+        extra={
+          <button type="button" className="btn-ghost btn-block" onClick={() => void copyLink()}>
+            {copied ? "已複製" : "複製網址"}
+          </button>
+        }
+      />
+    ) : null}
+    </>
   );
 }
 

@@ -83,6 +83,11 @@ export function emptyDraft(): DraftBot {
   };
 }
 
+/** b4 必須用這一輪真正送出過的 chattedNow，不能寫死成 true。 */
+export function canFinishWorkshop(id: WorkshopId, draft: DraftBot, chattedNow: boolean) {
+  return workshopReady(id, draft, id === "b4" ? chattedNow : false);
+}
+
 export function workshopReady(id: WorkshopId, draft: DraftBot, chattedNow = false) {
   const named = Boolean(draft.name.trim() && draft.buddyId && draft.greeting.trim());
   const persona = Boolean(draft.tone && draft.bio.trim());

@@ -7,7 +7,7 @@ import { ScenePlayer } from "./components/ScenePlayer";
 import { SponsorGate } from "./components/SponsorGate";
 import { TitleScreen } from "./components/TitleScreen";
 import { Workshop } from "./components/Workshop";
-import { publishDraft, workshopReady } from "./game/bot";
+import { canFinishWorkshop, publishDraft } from "./game/bot";
 import { levelById, nextLevelId } from "./game/content";
 import { episodeById } from "./game/episodes";
 import { QUIZZES } from "./game/quizzes";
@@ -141,9 +141,9 @@ export function App() {
           onToggleMute={() => persist({ ...save, muted: !save.muted })}
           onBack={() => setScreen({ name: "map" })}
           onDraft={(draft) => persist({ ...save, draft })}
-          onFinish={() => {
+          onFinish={(chattedNow) => {
             const id = workshopLevel.id as "b1" | "b2" | "b3" | "b4" | "b5";
-            if (!workshopReady(id, save.draft, id === "b4")) return;
+            if (!canFinishWorkshop(id, save.draft, chattedNow)) return;
             let next = withStars(save, workshopLevel.id, 3, 300);
             if (workshopLevel.id === "b5") {
               const card = publishDraft(save.draft);

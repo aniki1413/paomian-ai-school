@@ -22,7 +22,7 @@ export function Workshop({
   onToggleMute: () => void;
   onBack: () => void;
   onDraft: (draft: DraftBot) => void;
-  onFinish: () => void;
+  onFinish: (chattedNow: boolean) => void;
 }) {
   const [chattedNow, setChattedNow] = useState(false);
   const ready = workshopReady(level.id as "b1" | "b2" | "b3" | "b4" | "b5", draft, chattedNow);
@@ -61,7 +61,7 @@ export function Workshop({
       ) : null}
       {level.id === "b5" ? <StepPublish draft={draft} /> : null}
       <div className="dock">
-        <button type="button" className="btn-main btn-block" disabled={!ready} onClick={onFinish}>
+        <button type="button" className="btn-main btn-block" disabled={!ready} onClick={() => onFinish(chattedNow)}>
           {doneLabel}
         </button>
         {ready ? null : <p className="muted" style={{ fontWeight: 800 }}>{hint(level.id, chattedNow)}</p>}

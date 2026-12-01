@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FALLBACK, LABEL_FALLBACK, LABEL_RULE, emptyDraft, keywordsOf, normalize, replyLabel, replyTo, workshopReady } from "./bot";
+import {
+  DEFAULT_FALLBACK,
+  LABEL_FALLBACK,
+  LABEL_RULE,
+  canFinishWorkshop,
+  emptyDraft,
+  keywordsOf,
+  normalize,
+  replyLabel,
+  replyTo,
+  workshopReady,
+} from "./bot";
 import type { PersonaCard } from "./types";
 
 function card(overrides: Partial<PersonaCard> = {}): PersonaCard {
@@ -85,5 +96,8 @@ describe("rule matcher", () => {
     expect(workshopReady("b3", draft)).toBe(true);
     expect(workshopReady("b4", draft, false)).toBe(false);
     expect(workshopReady("b4", draft, true)).toBe(true);
+    expect(canFinishWorkshop("b4", draft, false)).toBe(false);
+    expect(canFinishWorkshop("b4", draft, true)).toBe(true);
+    expect(canFinishWorkshop("b3", draft, false)).toBe(true);
   });
 });

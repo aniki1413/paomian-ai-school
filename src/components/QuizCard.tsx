@@ -45,9 +45,9 @@ export function QuizCard({
         <button type="button" className="btn-ghost icon-btn" onClick={onBack} aria-label="回到地圖">
           <BackIcon />
         </button>
-        <div style={{ flex: 1 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
           <p className="kicker">{boss ? "章節考" : "小考"} · 沒有配音</p>
-          <h1 style={{ fontSize: "1.35rem" }}>{title}</h1>
+          <h1 className="screen-title">{title}</h1>
         </div>
       </header>
       <p className="notice">{remember}</p>

@@ -34,7 +34,7 @@ export function TitleScreen({ save, onStart }: { save: SaveV1; onStart: () => vo
         {save.works.length ? ` · 作品 ${save.works.length}` : ""}
       </p>
       <p className="muted" style={{ margin: 0, lineHeight: 1.5, fontWeight: 700 }}>
-        給大約 8 到 12 歲。沒有注音，完全免費。進度只留在這台裝置，不蒐集個人資料。
+        給大約 8 到 12 歲。沒有注音，完全免費。進度只留在這台裝置，不收集個人資料。
       </p>
       <p className="muted" style={{ margin: 0, fontWeight: 800 }}>
         版權 2026 泡麵勲

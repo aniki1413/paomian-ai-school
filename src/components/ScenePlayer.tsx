@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { buddyById, characterSrc } from "../game/content";
 import type { Beat } from "../game/episodes";
-import { shouldPlayVoice } from "../game/voice";
+import { shouldPlayVoice, voiceUrl } from "../game/voice";
 import type { BuddyId } from "../game/types";
 import { BackIcon, VolumeIcon } from "./icons";
 
@@ -35,8 +35,9 @@ export function ScenePlayer({
   const seconds = Math.round(beats.reduce((sum, item) => sum + item.durationMs, 0) / 1000);
 
   useEffect(() => {
-    if (!shouldPlayVoice(beat, muted) || !beat.audio) return;
-    const audio = new Audio(beat.audio);
+    const src = voiceUrl(beat.audio ?? "");
+    if (!shouldPlayVoice(beat, muted) || !src) return;
+    const audio = new Audio(src);
     void audio.play().catch(() => {});
     return () => {
       audio.pause();
@@ -64,7 +65,7 @@ export function ScenePlayer({
         </button>
         <div style={{ flex: 1, minWidth: 0 }}>
           <p className="kicker">動畫課 · 約 {seconds} 秒</p>
-          <h1 style={{ fontSize: "1.35rem" }}>{title}</h1>
+          <h1 className="screen-title">{title}</h1>
         </div>
         <button
           type="button"
@@ -141,7 +142,16 @@ export function ScenePlayer({
 
 function Portrait({ beat }: { beat: Beat }) {
   if (beat.speaker === "narrator") {
-    return <p style={{ margin: "0 0 2.2rem", fontSize: "2rem", fontWeight: 900 }}>旁白</p>;
+    return (
+      <div className="narrator-scene" data-narrator-art="family">
+        <p className="narrator-bubble">旁白</p>
+        <div className="narrator-cast">
+          <img src={characterSrc("dad.png")} alt="" />
+          <div className="glow-box glow-box-sm">小盒子</div>
+          <img src={characterSrc("ligan.png")} alt="" />
+        </div>
+      </div>
+    );
   }
   if (beat.speaker === "box") return <div className="glow-box">小盒子</div>;
   const buddy = buddyById(beat.speaker);

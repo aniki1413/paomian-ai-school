@@ -39,11 +39,11 @@ export function ConfirmDialog({
         </h2>
         <p style={{ fontWeight: 800, lineHeight: 1.5 }}>{body}</p>
         <div className="stack">
-          <button type="button" className="btn-main btn-block" onClick={onConfirm}>
-            {confirmLabel}
-          </button>
-          <button type="button" className="btn-ghost btn-block" onClick={onCancel} autoFocus>
+          <button type="button" className="btn-main btn-block" onClick={onCancel} autoFocus>
             {cancelLabel}
+          </button>
+          <button type="button" className="btn-ghost btn-block" onClick={onConfirm}>
+            {confirmLabel}
           </button>
           {extra}
         </div>

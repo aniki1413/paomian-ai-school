@@ -101,8 +101,8 @@ export function MapScreen({
                     aria-label={level.title}
                     onClick={() => onPlay(level.id)}
                   >
-                    <span className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
-                      <span>
+                    <span className="level-line">
+                      <span className="level-name">
                         {level.title}
                         {level.boss ? " · 章節考" : ""}
                       </span>

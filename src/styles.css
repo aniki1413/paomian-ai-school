@@ -269,8 +269,67 @@ button:not(:disabled),
 
 .level-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 0.5rem;
+}
+
+.level-line {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.level-name {
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.screen-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 900;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.narrator-scene {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.narrator-bubble {
+  margin: 0.35rem 0 0;
+  padding: 0.2rem 0.85rem;
+  border: 3px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-cream);
+  font-weight: 900;
+}
+
+.narrator-cast {
+  display: flex;
+  height: 74%;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.15rem;
+}
+
+.narrator-cast img {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+}
+
+.glow-box-sm {
+  width: 4.4rem;
+  height: 3.5rem;
+  margin-bottom: 1.1rem;
+  font-size: 0.85rem;
 }
 
 .stage {
@@ -435,6 +494,10 @@ button:not(:disabled),
   gap: 0.35rem;
 }
 
+.overlay[hidden] {
+  display: none;
+}
+
 .overlay {
   position: fixed;
   inset: 0;
@@ -499,6 +562,16 @@ button:not(:disabled),
   .emo-happy,
   .emo-flap {
     animation: none;
+  }
+}
+
+@media (min-width: 640px) {
+  .level-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .screen-title {
+    font-size: 1.35rem;
   }
 }
 
