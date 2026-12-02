@@ -20,9 +20,19 @@ describe("large stars follow the real count", () => {
 });
 
 describe("quiz answer feedback", () => {
-  it("says 答對了 with a check, or tells you to look at the right answer", () => {
-    expect(answerVerdict(true)).toEqual({ text: "答對了！", mark: "✓" });
-    expect(answerVerdict(false)).toEqual({ text: "答錯了，看看正確的答案。", mark: "✕" });
+  it("puts the verdict on its own line and keeps the spoken sentence", () => {
+    expect(answerVerdict(true)).toEqual({
+      headline: "答對了！",
+      detail: "",
+      spoken: "答對了！",
+      mark: "✓",
+    });
+    expect(answerVerdict(false)).toEqual({
+      headline: "答錯了",
+      detail: "看看正確的答案。",
+      spoken: "答錯了，看看正確的答案。",
+      mark: "✕",
+    });
   });
 
   it("paints the right choice green, the wrong pick red, and fades the rest", () => {

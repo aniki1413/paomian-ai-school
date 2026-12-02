@@ -85,9 +85,16 @@ export function QuizCard({
         })}
       </div>
       {verdict ? (
-        <p className={`quiz-verdict ${pickedChoice?.correct ? "good" : "bad"}`} role="status">
-          <span aria-hidden="true">{verdict.mark} </span>
-          {verdict.text}
+        <p
+          className={`quiz-verdict ${pickedChoice?.correct ? "good" : "bad"}`}
+          role="status"
+          aria-label={verdict.spoken}
+        >
+          <span className="quiz-verdict-title">
+            <span aria-hidden="true">{verdict.mark} </span>
+            {verdict.headline}
+          </span>
+          {verdict.detail ? <span className="quiz-verdict-sub">{verdict.detail}</span> : null}
         </p>
       ) : null}
       {picked ? (

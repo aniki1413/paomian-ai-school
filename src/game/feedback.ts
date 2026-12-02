@@ -2,10 +2,17 @@ export function starClassName(filled: boolean, large = false) {
   return ["star", large ? "lg" : "", filled ? "filled" : ""].filter(Boolean).join(" ");
 }
 
+/** 大字只放判定。補充句另起一行，讀屏仍唸整句。 */
 export function answerVerdict(correct: boolean) {
-  return correct
-    ? { text: "答對了！", mark: "✓" }
-    : { text: "答錯了，看看正確的答案。", mark: "✕" };
+  if (correct) {
+    return { headline: "答對了！", detail: "", spoken: "答對了！", mark: "✓" };
+  }
+  return {
+    headline: "答錯了",
+    detail: "看看正確的答案。",
+    spoken: "答錯了，看看正確的答案。",
+    mark: "✕",
+  };
 }
 
 /** 選過以後：正解綠色、點錯的紅色，沒選到的才變淡。 */

@@ -172,10 +172,25 @@ button:not(:disabled),
 }
 
 .quiz-verdict {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
   margin: 0;
+  line-height: 1.2;
+}
+
+.quiz-verdict-title {
   font-size: 1.85rem;
   font-weight: 900;
   line-height: 1.2;
+  white-space: nowrap;
+}
+
+.quiz-verdict-sub {
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.35;
+  white-space: nowrap;
 }
 
 .quiz-verdict.good {
