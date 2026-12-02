@@ -4,6 +4,7 @@ import type { Emotion, LessonId, Speaker } from "./types";
  * 八集劇本。改台詞只改這個檔案。
  * 角色對白與企劃頁一致；旁白只負責把場景接起來。
  * audio 先留空字串。有檔名時，播放器才會播，而且只有角色對話框會播。
+ * 配音延後：錄音還沒有，不要在這裡填假的音檔。
  */
 export type Beat = {
   bg: string;
@@ -67,7 +68,7 @@ export const EPISODES: Episode[] = [
       say("dad", "很久以前有人問：隔著一扇門聊天，你分得出對方是人還是機器嗎？", 14000, "think", night),
       say("ligan", "那時候就有 AI 了嗎？", 8000, "think", night),
       say("lizhang", "還沒有。那時候只是開始想像：機器能不能模仿思考。", 12000, "idle", night),
-      say("ohru", "問題聽懂了，本貓再睜另一隻眼。", 8000, "idle", night),
+      say("ohru", "問題聽懂了，本貓再睜另一隻眼。", 8000, "wink", night),
     ],
   },
   {

@@ -41,7 +41,9 @@ export function ChatPanel({
       <div className="stack" aria-live="polite">
         {lines.map((line, index) => (
           <div key={`${line.from}-${index}`} className={`bubble ${line.from}`}>
-            <strong>{line.from === "user" ? "你" : card.name || "機器人"}</strong>
+            <strong className={line.from === "bot" ? "name-script" : undefined}>
+              {line.from === "user" ? "你" : card.name || "機器人"}
+            </strong>
             <p style={{ margin: "0.2rem 0 0", fontWeight: 800, lineHeight: 1.45 }}>{line.text}</p>
             {line.note ? <p className="tag">{line.note}</p> : null}
           </div>

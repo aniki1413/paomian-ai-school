@@ -5,6 +5,7 @@ import {
   LABEL_RULE,
   canFinishWorkshop,
   emptyDraft,
+  repeatsEarlierHear,
   keywordsOf,
   normalize,
   replyLabel,
@@ -99,5 +100,16 @@ describe("rule matcher", () => {
     expect(canFinishWorkshop("b4", draft, false)).toBe(false);
     expect(canFinishWorkshop("b4", draft, true)).toBe(true);
     expect(canFinishWorkshop("b3", draft, false)).toBe(true);
+  });
+
+  it("warns when a later rule hears the same words as an earlier one", () => {
+    const rules = [
+      { hear: "你好" },
+      { hear: "你好！" },
+      { hear: "肚子餓" },
+    ];
+    expect(repeatsEarlierHear(rules, 0)).toBe(false);
+    expect(repeatsEarlierHear(rules, 1)).toBe(true);
+    expect(repeatsEarlierHear(rules, 2)).toBe(false);
   });
 });

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { completeRules, makeId, workshopReady } from "../game/bot";
+import { completeRules, makeId, repeatsEarlierHear, workshopReady } from "../game/bot";
 import { BUDDIES, characterSrc } from "../game/content";
 import type { DraftBot, Level, Tone } from "../game/types";
 import { ChatPanel } from "./ChatPanel";
@@ -187,6 +187,9 @@ function StepRules({ draft, onDraft }: { draft: DraftBot; onDraft: (draft: Draft
               onChange={(event) => updateRule(draft, onDraft, index, rule.hear, event.target.value)}
             />
           </label>
+          {repeatsEarlierHear(draft.rules, index) ? (
+            <p className="rule-warn">這則跟前面重複了，聊天時會先用第一則。</p>
+          ) : null}
         </div>
       ))}
       {draft.rules.length < 8 ? (

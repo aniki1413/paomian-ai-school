@@ -62,6 +62,6 @@ export type Level = {
   boss?: boolean;
 };
 
-export type Emotion = "idle" | "happy" | "think" | "eyesClosed" | "flap";
+export type Emotion = "idle" | "happy" | "think" | "eyesClosed" | "wink" | "flap";
 
 export type Speaker = BuddyId | "narrator" | "box";

@@ -20,10 +20,10 @@ async function expectOneLine(target: Locator) {
   expect(lines).toBeLessThanOrEqual(1);
 }
 
-async function shot(page: Page, name: string) {
+async function shot(page: Page, name: string, fullPage = true) {
   mkdirSync(SHOT_DIR, { recursive: true });
   const file = `${SHOT_DIR}/${name}.png`;
-  await page.screenshot({ path: file, fullPage: true });
+  await page.screenshot({ path: file, fullPage });
   try {
     mkdirSync("/opt/cursor/artifacts", { recursive: true });
     copyFileSync(file, `/opt/cursor/artifacts/${name}.png`);
@@ -192,29 +192,42 @@ test.describe("phone widths", () => {
   }
 });
 
-test("external sponsor link asks before it opens", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto("./");
-  await page.getByRole("button", { name: "開始闖關" }).click();
-  await page.getByRole("button", { name: "泡麵把拔自肥廣告時間" }).click();
-  await page.getByRole("button", { name: "到泡mi中古車粉絲專頁（家長）" }).click({ timeout: 12_000 });
-  const leave = page.getByRole("dialog", { name: "即將離開遊戲" });
-  await expect(leave).toBeVisible();
-  await expect(page.getByRole("heading", { name: "給爸爸媽媽的小通知" })).toHaveCount(0);
-  await expect(leave.getByRole("button").nth(0)).toHaveText("留在遊戲");
-  await expect(leave.getByRole("button", { name: "留在遊戲" })).toHaveClass(/btn-main/);
-  await expect(leave.getByRole("button", { name: "確定前往" })).toHaveClass(/btn-ghost/);
-  await shot(page, "09-confirm-360");
-  await page.getByRole("button", { name: "留在遊戲" }).click();
-  await expect(page.getByRole("heading", { name: "即將離開遊戲" })).toHaveCount(0);
-  await expect(page).not.toHaveURL(/facebook\.com/);
-  await page.getByRole("button", { name: "到泡mi中古車粉絲專頁（家長）" }).click();
-  const popupPromise = page.waitForEvent("popup");
-  await page.getByRole("button", { name: "確定前往" }).click();
-  const popup = await popupPromise;
-  expect(popup.url()).toContain("https://www.facebook.com/aniki1313");
-  await expect(page).not.toHaveURL(/facebook\.com/);
-});
+for (const width of [360, 390]) {
+  test(`external sponsor link asks before it opens at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 360 ? 800 : 844 });
+    await page.goto("./");
+    await page.getByRole("button", { name: "開始闖關" }).click();
+    await page.getByRole("button", { name: "泡麵把拔自肥廣告時間" }).click();
+    await page.getByRole("button", { name: "到泡mi中古車粉絲專頁（家長）" }).click({ timeout: 12_000 });
+    const leave = page.getByRole("dialog", { name: "即將離開遊戲" });
+    await expect(leave).toBeVisible();
+    await expect(page.locator(".overlay-solid")).toBeVisible();
+    const backdrop = await page.locator(".overlay-solid").evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(backdrop).toBe("rgb(44, 36, 32)");
+    const confirmZ = await page.locator(".overlay.center").evaluate((el) => Number(getComputedStyle(el).zIndex));
+    const adZ = await page.locator(".overlay-solid").evaluate((el) => Number(getComputedStyle(el).zIndex));
+    expect(confirmZ).toBeGreaterThan(adZ);
+    await expect(page.getByRole("heading", { name: "給爸爸媽媽的小通知" })).toBeVisible();
+    await expect(leave.getByRole("button").nth(0)).toHaveText("留在遊戲");
+    await expect(leave.getByRole("button", { name: "留在遊戲" })).toHaveClass(/btn-main/);
+    await expect(leave.getByRole("button", { name: "確定前往" })).toHaveClass(/btn-ghost/);
+    await shot(page, `sponsor-confirm-${width}`, false);
+    if (width !== 360) {
+      await page.getByRole("button", { name: "留在遊戲" }).click();
+      await expect(page.getByRole("heading", { name: "即將離開遊戲" })).toHaveCount(0);
+      return;
+    }
+    await page.getByRole("button", { name: "留在遊戲" }).click();
+    await expect(page.getByRole("heading", { name: "即將離開遊戲" })).toHaveCount(0);
+    await expect(page).not.toHaveURL(/facebook\.com/);
+    await page.getByRole("button", { name: "到泡mi中古車粉絲專頁（家長）" }).click();
+    const popupPromise = page.waitForEvent("popup");
+    await page.getByRole("button", { name: "確定前往" }).click();
+    const popup = await popupPromise;
+    expect(popup.url()).toContain("https://www.facebook.com/aniki1313");
+    await expect(page).not.toHaveURL(/facebook\.com/);
+  });
+}
 
 test("course and chat stay on-device after the network drops", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -280,3 +293,173 @@ test("course and chat stay on-device after the network drops", async ({ page }) 
   await expect(page.getByText("桌上這個會發亮的盒子，是新朋友嗎？")).toBeVisible();
   expect(remote).toEqual([]);
 });
+
+async function answer(page: Page, label: string) {
+  await page.getByRole("button", { name: label, exact: true }).click();
+}
+
+for (const width of [360, 390]) {
+test(`result stars and quiz feedback at ${width}`, async ({ page }) => {
+  await page.setViewportSize({ width, height: width === 360 ? 800 : 844 });
+  await page.goto("./");
+  await page.getByRole("button", { name: "開始闖關" }).click();
+  await dismissSponsor(page);
+  await page.getByRole("button", { name: "它是工具，不是新朋友", exact: true }).click();
+
+  const questions = QUIZZES.a1;
+  await finishScene(page);
+  const firstRight = questions[0].choices.find((choice) => choice.correct);
+  const firstWrong = questions[1].choices.find((choice) => !choice.correct);
+  if (!firstRight || !firstWrong) throw new Error("a1");
+  await answer(page, firstRight.label);
+  await expect(page.getByRole("status")).toHaveAccessibleName("答對了！");
+  await expect(page.locator(".quiz-verdict-title")).toHaveText("✓ 答對了！");
+  await expect(page.locator(".quiz-verdict-sub")).toHaveCount(0);
+  await expectOneLine(page.locator(".quiz-verdict-title"));
+  await expectNoOverflow(page);
+  await expect(page.locator(".choice-right")).toHaveCount(1);
+  await expect(page.locator(".choice-dim")).toHaveCount(3);
+  expect(await page.locator(".choice-right").evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+  await shot(page, `quiz-right-${width}`);
+  await page.getByRole("button", { name: "下一題" }).click();
+  await answer(page, firstWrong.label);
+  await expect(page.getByRole("status")).toHaveAccessibleName("答錯了，看看正確的答案。");
+  await expect(page.locator(".quiz-verdict-title")).toHaveText("✕ 答錯了");
+  await expect(page.locator(".quiz-verdict-sub")).toHaveText("看看正確的答案。");
+  await expectOneLine(page.locator(".quiz-verdict-title"));
+  await expectOneLine(page.locator(".quiz-verdict-sub"));
+  await expectNoOverflow(page);
+  await expect(page.locator(".choice-wrong")).toHaveCount(1);
+  await expect(page.locator(".choice-right")).toHaveCount(1);
+  await expect(page.locator(".choice-dim")).toHaveCount(2);
+  expect(await page.locator(".choice-wrong").evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+  await shot(page, `quiz-wrong-${width}`);
+  for (const question of questions.slice(2)) {
+    await page.getByRole("button", { name: question.choices.length === 4 ? "下一題" : "下一題" }).click();
+    const correct = question.choices.find((choice) => choice.correct);
+    if (!correct) throw new Error("choice");
+    await answer(page, correct.label);
+  }
+  await page.getByRole("button", { name: "看結果" }).click();
+  await expect(page.locator(".star.lg.filled")).toHaveCount(2);
+  await expect(page.locator(".star.lg")).toHaveCount(3);
+  await shot(page, `result-2-${width}`);
+
+  await page.getByRole("button", { name: "再練一次" }).click();
+  await finishScene(page);
+  for (let index = 0; index < questions.length; index += 1) {
+    const correct = questions[index].choices.find((choice) => choice.correct);
+    if (!correct) throw new Error("choice");
+    await answer(page, correct.label);
+    await page.getByRole("button", { name: index === questions.length - 1 ? "看結果" : "下一題" }).click();
+  }
+  await expect(page.locator(".star.lg.filled")).toHaveCount(3);
+  await shot(page, `result-3-${width}`);
+
+  await page.getByRole("button", { name: "再練一次" }).click();
+  await finishScene(page);
+  for (let index = 0; index < questions.length; index += 1) {
+    const wrong = questions[index].choices.find((choice) => !choice.correct);
+    if (!wrong) throw new Error("choice");
+    await answer(page, wrong.label);
+    await page.getByRole("button", { name: index === questions.length - 1 ? "看結果" : "下一題" }).click();
+  }
+  await expect(page.locator(".star.lg.filled")).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: "先過關", exact: true })).toBeVisible();
+  await expect(page.getByText("這一次是一顆星。地圖會幫你留下最高的一次（三顆星）。")).toBeVisible();
+  await shot(page, `result-1-${width}`);
+  await shot(page, `retry-lower-${width}`);
+});
+}
+
+async function openBeat(page: Page, title: string, emotion: string) {
+  await page.getByRole("button", { name: title, exact: true }).click();
+  await page.getByRole("button", { name: "暫停" }).click();
+  for (let step = 0; step < 8; step += 1) {
+    const speaker = await page.locator(".stage").getAttribute("data-speaker");
+    const current = await page.locator(".stage").getAttribute("data-emotion");
+    if (speaker === "ohru" && current === emotion) return;
+    await page.getByRole("button", { name: "下一句" }).click();
+  }
+}
+
+async function waitForPortrait(page: Page, file: string) {
+  const image = page.locator(".stage img");
+  await expect(image).toHaveAttribute("src", new RegExp(file.replace(".", "\\.")));
+  await expect
+    .poll(() =>
+      image.evaluate((img, name) => {
+        const portrait = img as HTMLImageElement;
+        return portrait.complete && portrait.naturalWidth > 0 && portrait.currentSrc.includes(name);
+      }, file),
+    )
+    .toBe(true);
+}
+
+for (const width of [360, 390]) {
+  test(`ohru wink and closed eyes at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 360 ? 800 : 844 });
+    await page.addInitScript(() => {
+      const levels = Object.fromEntries(["a1", "a2", "a3", "a4", "a5"].map((id) => [id, { stars: 1, points: 1 }]));
+      localStorage.setItem(
+        "paomian-ai-school-v1",
+        JSON.stringify({ version: 1, buddy: "dad", muted: true, levels, works: [] }),
+      );
+      localStorage.setItem(
+        "paomian-ai-sponsor-v1",
+        JSON.stringify({ lastShownAt: Date.now(), startsSinceShow: 0, nextIndex: 0 }),
+      );
+    });
+    await page.goto("./");
+    await page.getByRole("button", { name: "繼續闖關" }).click();
+    await openBeat(page, "很久以前的一個問題", "wink");
+    await expect(page.locator(".stage")).toHaveAttribute("data-emotion", "wink");
+    await waitForPortrait(page, "ohru-wink.png");
+    await expect(page.locator(".stage img")).toHaveAttribute("alt", "OHRU");
+    await expect(page.locator(".lids")).toHaveCount(0);
+    await shot(page, `ohru-wink-${width}`);
+
+    await page.getByRole("button", { name: "回到地圖" }).click();
+    await openBeat(page, "用例子來教它", "eyesClosed");
+    await waitForPortrait(page, "ohru-eyes-closed.png");
+    await expect(page.locator(".lids")).toHaveCount(0);
+    await shot(page, `ohru-eyes-closed-${width}`);
+
+    await page.getByRole("button", { name: "回到地圖" }).click();
+    await openBeat(page, "它會一本正經地講錯", "eyesClosed");
+    await waitForPortrait(page, "ohru-eyes-closed.png");
+    await expect(page.getByText("本貓把眼睛閉上。這聽起來不對。")).toBeVisible();
+    await shot(page, `ohru-eyes-closed-a6-${width}`);
+  });
+
+  test(`duplicate hear warning at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 360 ? 800 : 844 });
+    await page.addInitScript(() => {
+      const passed = ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "b1", "b2"];
+      const levels: Record<string, { stars: number; points: number }> = Object.fromEntries(
+        passed.map((id) => [id, { stars: 1, points: 1 }]),
+      );
+      levels.a8 = { stars: 2, points: 1 };
+      localStorage.setItem(
+        "paomian-ai-school-v1",
+        JSON.stringify({ version: 1, buddy: "dad", muted: true, levels, works: [] }),
+      );
+      localStorage.setItem(
+        "paomian-ai-sponsor-v1",
+        JSON.stringify({ lastShownAt: Date.now(), startsSinceShow: 0, nextIndex: 0 }),
+      );
+    });
+    await page.goto("./");
+    await page.getByRole("button", { name: "繼續闖關" }).click();
+    await page.getByRole("button", { name: "寫下五則規則", exact: true }).click();
+    await page.getByLabel("第1則聽到").fill("你好");
+    await page.getByLabel("第1則回答").fill("第一個你好");
+    await page.getByLabel("第2則聽到").fill("你好");
+    await page.getByLabel("第2則回答").fill("第二個你好");
+    const warning = page.getByText("這則跟前面重複了，聊天時會先用第一則。");
+    await expect(warning).toBeVisible();
+    await expect(warning).toHaveClass(/rule-warn/);
+    await warning.scrollIntoViewIfNeeded();
+    await shot(page, `duplicate-rule-${width}`);
+  });
+}

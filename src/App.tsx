@@ -144,6 +144,7 @@ export function App() {
           onFinish={(chattedNow) => {
             const id = workshopLevel.id as "b1" | "b2" | "b3" | "b4" | "b5";
             if (!canFinishWorkshop(id, save.draft, chattedNow)) return;
+            // 工坊沒有小考。做完步驟就 3 顆星，這是設計，不要改成依內容打分。
             let next = withStars(save, workshopLevel.id, 3, 300);
             if (workshopLevel.id === "b5") {
               const card = publishDraft(save.draft);
@@ -164,6 +165,7 @@ export function App() {
           stars={screen.stars}
           correct={screen.correct}
           total={screen.total}
+          bestStars={save.levels[screen.id]?.stars ?? screen.stars}
           canNext={(() => {
             const next = nextLevelId(screen.id);
             const level = next ? levelById(next) : undefined;

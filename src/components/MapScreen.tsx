@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { BUDDIES, CHAPTERS, MAX_STARS, characterSrc, levelsIn } from "../game/content";
+import { MAP_BEST_STAR_NOTE } from "../game/feedback";
 import { chapterOpen, levelOpen, sumStars } from "../game/save";
 import type { BuddyId, SaveV1 } from "../game/types";
 import { BackIcon, LockIcon, Stars, VolumeIcon } from "./icons";
@@ -53,6 +54,9 @@ export function MapScreen({
           星星 {sumStars(save)}/{MAX_STARS}
         </p>
       </div>
+      <p className="muted" style={{ margin: 0, fontWeight: 800, lineHeight: 1.45 }}>
+        {MAP_BEST_STAR_NOTE}
+      </p>
 
       <div className="buddy-grid">
         {BUDDIES.map((item) => (

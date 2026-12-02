@@ -94,6 +94,17 @@ describe("quizzes and stars", () => {
     expect(starsForQuiz(0, 4)).toBe(1);
   });
 
+  it("uses the spoken answers for all 33 questions", () => {
+    const explains = Object.values(QUIZZES).flatMap((questions) => questions.map((question) => question.explain));
+    expect(explains).toHaveLength(33);
+    expect(explains[0]?.startsWith("不會喔。")).toBe(true);
+    expect(explains[4]?.startsWith("不是喔，AI 不是昨天")).toBe(true);
+    expect(explains[21]?.startsWith("「會下草莓雨，記得帶盤子」這種話")).toBe(true);
+    expect(explains[32]?.startsWith("下一章要先想好規則")).toBe(true);
+    expect(explains.join("\n")).not.toContain("演化的路");
+    expect(explains.join("\n")).not.toContain("第一句約定：它是工具。");
+  });
+
   it("prefixes lesson audio with the site base path", () => {
     expect(voiceUrl("/voices/a1.mp3", "/paomian-ai-school/")).toBe("/paomian-ai-school/voices/a1.mp3");
     expect(voiceUrl("voices/a1.mp3", "/paomian-ai-school/")).toBe("/paomian-ai-school/voices/a1.mp3");

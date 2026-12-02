@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { buddyById, characterSrc } from "../game/content";
+import { portraitFile, showEyelidBar } from "../game/portrait";
 import type { Beat } from "../game/episodes";
 import { shouldPlayVoice, voiceUrl } from "../game/voice";
 import type { BuddyId } from "../game/types";
@@ -77,7 +78,13 @@ export function ScenePlayer({
         </button>
       </header>
 
-      <div className="stage" style={{ background: beat.bg }} data-speaker={beat.speaker} data-audio={beat.audio ?? ""}>
+      <div
+        className="stage"
+        style={{ background: beat.bg }}
+        data-speaker={beat.speaker}
+        data-emotion={beat.emotion}
+        data-audio={beat.audio ?? ""}
+      >
         <Portrait beat={beat} />
       </div>
 
@@ -146,19 +153,20 @@ function Portrait({ beat }: { beat: Beat }) {
       <div className="narrator-scene" data-narrator-art="family">
         <p className="narrator-bubble">旁白</p>
         <div className="narrator-cast">
-          <img src={characterSrc("dad.png")} alt="" />
+          <img src={characterSrc("dad.png")} alt="泡麵" />
           <div className="glow-box glow-box-sm">小盒子</div>
-          <img src={characterSrc("ligan.png")} alt="" />
+          <img src={characterSrc("ligan.png")} alt="里幹事" />
         </div>
       </div>
     );
   }
   if (beat.speaker === "box") return <div className="glow-box">小盒子</div>;
   const buddy = buddyById(beat.speaker);
+  const file = portraitFile(beat.speaker, beat.emotion, buddy.img);
   return (
     <div style={{ position: "relative", height: "100%", display: "flex", alignItems: "flex-end" }}>
-      <img className={`portrait emo-${beat.emotion}`} src={characterSrc(buddy.img)} alt="" />
-      {beat.emotion === "eyesClosed" ? <span className="lids" aria-hidden="true" /> : null}
+      <img className={`portrait emo-${beat.emotion}`} src={characterSrc(file)} alt={buddy.name} />
+      {showEyelidBar(beat.speaker, beat.emotion) ? <span className="lids" aria-hidden="true" /> : null}
     </div>
   );
 }
