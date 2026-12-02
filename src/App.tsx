@@ -164,6 +164,7 @@ export function App() {
           stars={screen.stars}
           correct={screen.correct}
           total={screen.total}
+          bestStars={save.levels[screen.id]?.stars ?? screen.stars}
           canNext={(() => {
             const next = nextLevelId(screen.id);
             const level = next ? levelById(next) : undefined;

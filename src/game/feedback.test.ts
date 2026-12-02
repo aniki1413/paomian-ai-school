@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  ALL_WRONG_PASS_NOTE,
   MAP_BEST_STAR_NOTE,
   answerVerdict,
   choiceFeedbackClass,
+  lowerThanBestNote,
   resultCopy,
   starClassName,
 } from "./feedback";
@@ -20,9 +20,9 @@ describe("large stars follow the real count", () => {
 });
 
 describe("quiz answer feedback", () => {
-  it("says 答對了 with a check, or 答錯了 with a cross", () => {
+  it("says 答對了 with a check, or tells you to look at the right answer", () => {
     expect(answerVerdict(true)).toEqual({ text: "答對了！", mark: "✓" });
-    expect(answerVerdict(false)).toEqual({ text: "答錯了", mark: "✗" });
+    expect(answerVerdict(false)).toEqual({ text: "答錯了，看看正確的答案。", mark: "✕" });
   });
 
   it("paints the right choice green, the wrong pick red, and fades the rest", () => {
@@ -34,10 +34,16 @@ describe("quiz answer feedback", () => {
 });
 
 describe("result and map notes", () => {
-  it("explains that all wrong on a normal level still passes", () => {
-    const copy = resultCopy({ stars: 1, boss: false, correct: 0, total: 4 });
-    expect(copy.headline).toBe("過關");
-    expect(copy.detail).toBe(ALL_WRONG_PASS_NOTE);
+  it("calls a one-star finish 先過關, including when every answer is wrong", () => {
+    const copy = resultCopy({ stars: 1, boss: false });
+    expect(copy.headline).toBe("先過關");
+    expect(copy.detail).toBe("下一關可以打開。想再練也可以。");
+    expect(resultCopy({ stars: 1, boss: true }).headline).toBe("再練一次");
+  });
+
+  it("explains when this try is lower than the saved best", () => {
+    expect(lowerThanBestNote(1, 3)).toBe("這一次是一顆星。地圖會幫你留下最高的一次（三顆星）。");
+    expect(lowerThanBestNote(3, 3)).toBe("");
   });
 
   it("keeps the best-score note for the map", () => {

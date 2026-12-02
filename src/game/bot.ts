@@ -12,6 +12,13 @@ export function normalize(text: string) {
   return text.trim().toLowerCase().replace(PUNCT, "");
 }
 
+/** 這則「聽到」跟前面某一則去掉標點後一樣。聊天時會先用第一則。 */
+export function repeatsEarlierHear(rules: { hear: string }[], index: number) {
+  const hear = normalize(rules[index]?.hear ?? "");
+  if (!hear) return false;
+  return rules.slice(0, index).some((rule) => normalize(rule.hear) === hear);
+}
+
 export function keywordsOf(hear: string) {
   return hear
     .split(PUNCT)

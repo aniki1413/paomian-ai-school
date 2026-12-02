@@ -38,7 +38,7 @@ export function SponsorGate({ ad, onDone }: { ad: SponsorAd; onDone: () => void 
 
   return (
     <>
-    <div className="overlay" role="presentation" hidden={askLink}>
+    <div className="overlay" role="presentation">
       {phase === "offer" ? (
         <div className="sticker dialog" role="dialog" aria-modal="true" aria-labelledby="sponsor-offer-title">
           <div className="row" style={{ alignItems: "flex-end" }}>

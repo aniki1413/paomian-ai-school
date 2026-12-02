@@ -25,7 +25,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "會。它有心跳" },
         { id: "d", label: "只有晚上才會想你" },
       ],
-      explain: "它不會因為想你而難過。朋友才會想你，它沒有心跳。",
+      explain: "不會喔。它不會想你，也不會難過。會想你、會難過的，是真正的朋友。它沒有心跳，所以不是朋友。",
     },
     {
       prompt: "桌上會發亮的盒子，是什麼？",
@@ -35,7 +35,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "會真的喜歡你的人" },
         { id: "d", label: "有心跳的同學" },
       ],
-      explain: "它很會回話，可是它是工具，不是朋友。",
+      explain: "桌上那個會發亮的盒子，很會跟你說話，可是它是一種叫做 AI 的工具。它不是住在家裡的新朋友。",
     },
     {
       prompt: "朋友和 AI，差在哪裡？",
@@ -45,7 +45,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "朋友不會說話" },
         { id: "d", label: "兩邊都一樣" },
       ],
-      explain: "邪仔說：朋友會想你、會難過。它不會真的喜歡誰。",
+      explain: "媽媽（邪仔）說得對：真正的朋友會想你、也會難過。AI 不會真的喜歡誰，這就是它們不一樣的地方。",
     },
     {
       prompt: "I-DEE 吞進肚子的重點是？",
@@ -55,7 +55,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "它有心跳" },
         { id: "d", label: "它是新同學" },
       ],
-      explain: "圓圓的重點：工具，不是朋友。",
+      explain: "I-DEE 圓圓把最重要的一句吞進肚子裡了：它是工具，不是朋友。這句先記住就好。",
     },
   ],
   a2: [
@@ -67,7 +67,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "是。盒子自己長出來" },
         { id: "d", label: "只有貓知道它哪天出現" },
       ],
-      explain: "AI 有一條演化的路。最早只是一個問題。",
+      explain: "不是喔，AI 不是昨天才突然冒出來的。很久很久以前，就先有人開始問問題。後來才慢慢變成現在會說話的盒子。",
     },
     {
       prompt: "很久以前，有人先問了什麼？",
@@ -77,7 +77,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "門後有沒有蛋糕" },
         { id: "d", label: "明天會不會下雨" },
       ],
-      explain: "那時候還沒有現在的 AI，只是開始想像。",
+      explain: "那時候的人先問：「機器能不能學人一樣思考？」那時候還沒有現在這種 AI，大家只是開始想像。",
     },
     {
       prompt: "隔著一扇門聊天，是在問什麼？",
@@ -87,7 +87,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "誰比較高大" },
         { id: "d", label: "要不要出去玩" },
       ],
-      explain: "泡麵說的那個老問題，是在分辨人和機器。",
+      explain: "泡麵把拔說的那個老問題，是這樣：隔著一扇門聊天，你分得出來，對面是人，還是機器嗎？",
     },
     {
       prompt: "那時候就有現在這種會說話的 AI 了嗎？",
@@ -97,7 +97,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "已經知道每個人的住址" },
         { id: "d", label: "已經會下草莓雨" },
       ],
-      explain: "里長伯整理過：那時候還沒有，只是先想像。",
+      explain: "里長伯有整理喔：那時候還沒有現在這種會說話的 AI，大家只是先想像「以後會不會有」。",
     },
   ],
   a3: [
@@ -109,7 +109,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "它會不肯回答" },
         { id: "d", label: "它會先判斷好不好" },
       ],
-      explain: "規則是人寫的。寫錯，它就跟著錯。",
+      explain: "規則是人寫給它的。人如果寫錯了，它就會跟著做錯，它自己不會改回來。",
     },
     {
       prompt: "沒有寫進規則的事，它會突然懂嗎？",
@@ -119,7 +119,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "睡一晚會懂" },
         { id: "d", label: "只有蛋糕的事會懂" },
       ],
-      explain: "沒寫進去的，它也不會突然懂。",
+      explain: "沒有寫進規則裡的事情，它不會忽然就懂。沒寫，它就不會。",
     },
     {
       prompt: "它會自己判斷這則規則好不好嗎？",
@@ -129,7 +129,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "會。它會先看天氣" },
         { id: "d", label: "只有蛋糕規則它會判斷" },
       ],
-      explain: "它不會自己判斷規則好不好。要先看清楚，再決定讓不讓它照做。",
+      explain: "它不會自己想「這則規則好不好」。它只會照人寫的去做。所以要先看清楚，再決定要不要讓它照做。",
     },
     {
       prompt: "點心幫手的規則是誰寫的？",
@@ -139,7 +139,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "是門後面的人寫的" },
         { id: "d", label: "是草莓雨寫的" },
       ],
-      explain: "如果這樣就那樣，是人先寫好的。I-Goose 想加蛋糕，也要人決定收不收。",
+      explain: "點心幫手的規則，是人先寫好的，不是盒子自己想出來的。I-Goose 想加「永遠給我蛋糕」，也要人決定要不要收這則規則。",
     },
   ],
   a4: [
@@ -151,7 +151,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "它會拒絕學習" },
         { id: "d", label: "它會真的認識杯子" },
       ],
-      explain: "例子不好，它就學歪。它還可能很有自信地分錯。",
+      explain: "教它的例子如果不好，它就會學歪。更麻煩的是，它分錯的時候，可能還講得很有自信。",
     },
     {
       prompt: "便當盒被標成杯子，下次它可能？",
@@ -161,7 +161,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "只吃便當、不看照片" },
         { id: "d", label: "改去問爸爸媽媽" },
       ],
-      explain: "標錯的例子，它會跟著分錯。",
+      explain: "假如把便當盒的照片，標成「這是杯子」，下次它就可能把便當盒當成杯子。它不會自己發現標錯了。",
     },
     {
       prompt: "它是真的認識杯子嗎？",
@@ -171,7 +171,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "是。它去過早餐店" },
         { id: "d", label: "只有便當盒它不認識" },
       ],
-      explain: "它不是真的認識杯子，只是找相似的樣子。",
+      explain: "它不是真的認識杯子，也不會真的去喝水。它只是看過例子，再去找「長得好像」的東西。",
     },
     {
       prompt: "為什麼例子要看清楚？",
@@ -181,7 +181,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "好例子會讓它長出心跳" },
         { id: "d", label: "例子只是拿來裝飾" },
       ],
-      explain: "OHRU 說：資料不好，本貓閉眼。它需要例子，例子也會害它學歪。",
+      explain: "所以例子一定要看清楚。OHRU 才會說：資料不好，本貓閉眼。它需要例子來學習，可是不好的例子，也會害它學歪。",
     },
   ],
   a5: [
@@ -193,7 +193,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "代表。它住在家裡" },
         { id: "d", label: "只有故事裡的地方它去過" },
       ],
-      explain: "會說話，不代表它親身經歷過。",
+      explain: "它很會說故事，不代表它真的去過那些地方。那些是它編出來、接出來的話，不是它自己去玩過。",
     },
     {
       prompt: "它為什麼很會接話？",
@@ -203,7 +203,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "它天天出門玩耍" },
         { id: "d", label: "它記得你的電話" },
       ],
-      explain: "它看過很多句子，所以很會接話。它沒有去過那些地方。",
+      explain: "它為什麼這麼會接話？因為它看過非常非常多句子，所以很會往下接。可是它沒有一顆會想的心，也沒有真的出門去玩過。",
     },
     {
       prompt: "會幫你想遊戲名字，是什麼？",
@@ -213,7 +213,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "它變成了家人" },
         { id: "d", label: "它保證每句都是真的" },
       ],
-      explain: "很會寫、很會說，仍是接話，不是它自己經歷過。",
+      explain: "它會幫你想遊戲名字，是因為它很會接話、很會組句子。這不是因為它真的去旅行過，或變成了家人。",
     },
     {
       prompt: "里長伯整理的重點是？",
@@ -223,7 +223,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "它是新朋友" },
         { id: "d", label: "它去過每個地名" },
       ],
-      explain: "它很會接話，但不是一個住在家裡的人。",
+      explain: "里長伯整理的重點是：它很會接話，好像什麼都知道，可是它不是住在家裡的人。不是什麼都知道就一定都對。",
     },
   ],
   a6: [
@@ -235,7 +235,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "揮一下翅膀就對了" },
         { id: "d", label: "把住址告訴它再問" },
       ],
-      explain: "答案奇怪時要再查一次。沒查過，就先不要信。",
+      explain: "如果答案聽起來怪怪的，要再查一次。還沒查過以前，先不要相信。",
     },
     {
       prompt: "「會下草莓雨，記得帶盤子」這句話？",
@@ -245,7 +245,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "窗外真的有草莓" },
         { id: "d", label: "只有貓會相信" },
       ],
-      explain: "它會編出看起來很像真的答案。窗外沒有草莓雨。",
+      explain: "「會下草莓雨，記得帶盤子」這種話，它會講得很正經，但其實是講錯了。窗外不會真的下草莓雨。",
     },
     {
       prompt: "功課、身體、金錢和天氣，要？",
@@ -255,7 +255,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "先帶盤子出門" },
         { id: "d", label: "先不要告訴任何人" },
       ],
-      explain: "這些事情都要再問爸爸媽媽、再查一次。",
+      explain: "功課、身體、金錢、天氣這些事情，不要只聽盒子說。要再問爸爸媽媽，也要再查一次。",
     },
     {
       prompt: "它講得很有自信，就代表答案是真的嗎？",
@@ -265,7 +265,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "代表。不用再查" },
         { id: "d", label: "只有天氣題才要查" },
       ],
-      explain: "講得很有自信，仍可能是編的。要再查一次。",
+      explain: "它講得很有自信，也不代表答案是真的。有自信的時候，它還是會講錯，所以還是要再查一次。",
     },
   ],
   a7: [
@@ -277,7 +277,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "故事想叫什麼名字" },
         { id: "d", label: "規則要怎麼寫" },
       ],
-      explain: "電話、住址、學校都不要先丟進對話。真實姓名和照片也一樣。",
+      explain: "電話、住址、學校，都不要告訴它。真實姓名和照片也一樣，先不要丟進對話裡。",
     },
     {
       prompt: "為什麼不要把秘密送出去？",
@@ -287,7 +287,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "它會忘記怎麼說話" },
         { id: "d", label: "門會因此打不開" },
       ],
-      explain: "送到外面以後，可能被存下來。我們也不知道誰會看到。",
+      explain: "因為這些話可能被存下來，我們也不知道後來會被誰看到。所以秘密不要送出去。",
     },
     {
       prompt: "它是家裡的人，所以可以說住址嗎？",
@@ -297,7 +297,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "是。住址可以，電話不行" },
         { id: "d", label: "只有學校名稱可以說" },
       ],
-      explain: "它不是家裡的人。不確定時，先問爸爸媽媽。",
+      explain: "它不是家裡的人，不會幫你保守秘密。住址、電話都不要交給它。不確定的時候，先問爸爸媽媽。",
     },
     {
       prompt: "照片可以先丟進對話嗎？",
@@ -307,7 +307,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "可以。它想認識你" },
         { id: "d", label: "只有學校照片可以" },
       ],
-      explain: "約定：真實姓名、電話、住址、學校、照片，先問爸爸媽媽。",
+      explain: "照片也不要先丟進對話。先問過爸爸媽媽，再決定可不可以給。真實姓名、電話、住址、學校，也都要先問。",
     },
   ],
   a8: [
@@ -319,7 +319,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "它是家人" },
         { id: "d", label: "它會想你" },
       ],
-      explain: "第一句約定：它是工具。",
+      explain: "全家的第一句約定是：它是工具。它不是新朋友，也不是家人，更不會真的想你。",
     },
     {
       prompt: "答案奇怪時，約定要你怎麼做？",
@@ -329,7 +329,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "趕快告訴它住址" },
         { id: "d", label: "不要再問第二次" },
       ],
-      explain: "第二句約定：答案要再查。",
+      explain: "第二句約定是：答案如果怪怪的，要再查一次。它講得很有自信，也不要立刻相信。",
     },
     {
       prompt: "秘密應該放進對話嗎？",
@@ -339,7 +339,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "只把電話放進去" },
         { id: "d", label: "只把學校放進去" },
       ],
-      explain: "第三句約定：秘密不進對話。電話、住址、學校都先留著。",
+      explain: "第三句約定是：秘密不要進對話。電話、住址、學校，都先留著，不要打給它。",
     },
     {
       prompt: "誰陪著用？",
@@ -349,7 +349,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "盒子會陪你" },
         { id: "d", label: "不用大人也可以" },
       ],
-      explain: "第四句約定：爸爸媽媽陪著用。",
+      explain: "第四句約定是：要爸爸媽媽陪著用。不要一個人偷偷用，盒子也不算是會陪你的人。",
     },
     {
       prompt: "下一章要先做什麼，再讓機器人開口？",
@@ -359,7 +359,7 @@ export const QUIZZES: Record<LessonId, Question[]> = {
         { id: "c", label: "先相信每一句話" },
         { id: "d", label: "先不用寫規則" },
       ],
-      explain: "泡麵說：可以。先想好規則，再讓它開口。",
+      explain: "下一章要先想好規則，再讓機器人開口。不要先把電話告訴它，也不要先相信它說的每一句話。",
     },
   ],
 };

@@ -1,5 +1,5 @@
 import { levelById } from "../game/content";
-import { resultCopy } from "../game/feedback";
+import { lowerThanBestNote, resultCopy } from "../game/feedback";
 import { Stars } from "./icons";
 
 export function ResultView({
@@ -7,6 +7,7 @@ export function ResultView({
   stars,
   correct,
   total,
+  bestStars,
   canNext,
   canShelf,
   onMap,
@@ -18,6 +19,7 @@ export function ResultView({
   stars: 1 | 2 | 3;
   correct?: number;
   total?: number;
+  bestStars: number;
   canNext: boolean;
   canShelf: boolean;
   onMap: () => void;
@@ -26,7 +28,8 @@ export function ResultView({
   onShelf: () => void;
 }) {
   const level = levelById(id);
-  const copy = resultCopy({ stars, boss: level?.boss, correct, total });
+  const copy = resultCopy({ stars, boss: level?.boss });
+  const kept = lowerThanBestNote(stars, bestStars);
 
   return (
     <section className="page stack" style={{ minHeight: "100dvh", justifyContent: "center" }}>
@@ -35,6 +38,7 @@ export function ResultView({
       <p style={{ margin: 0, fontWeight: 800 }}>{level?.title}</p>
       <Stars count={stars} large />
       <p style={{ margin: 0, fontWeight: 800, lineHeight: 1.5 }}>{copy.detail}</p>
+      {kept ? <p style={{ margin: 0, fontWeight: 800, lineHeight: 1.5 }}>{kept}</p> : null}
       {typeof correct === "number" && typeof total === "number" ? (
         <p style={{ margin: 0, fontWeight: 900 }}>答對 {correct} / {total}</p>
       ) : null}

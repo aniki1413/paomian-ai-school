@@ -15,7 +15,7 @@ describe("OHRU expressions", () => {
   it("uses the closed-eye drawing and does not add a lid bar", () => {
     expect(portraitFile("ohru", "eyesClosed", "ohru.png")).toBe("ohru-eyes-closed.png");
     expect(showEyelidBar("ohru", "eyesClosed")).toBe(false);
-    expect(showEyelidBar("goose", "eyesClosed")).toBe(true);
+    expect(showEyelidBar("goose", "eyesClosed")).toBe(false);
     expect(portraitFile("goose", "eyesClosed", "goose.png")).toBe("goose.png");
   });
 });

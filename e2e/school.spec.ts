@@ -200,7 +200,7 @@ test("external sponsor link asks before it opens", async ({ page }) => {
   await page.getByRole("button", { name: "到泡mi中古車粉絲專頁（家長）" }).click({ timeout: 12_000 });
   const leave = page.getByRole("dialog", { name: "即將離開遊戲" });
   await expect(leave).toBeVisible();
-  await expect(page.getByRole("heading", { name: "給爸爸媽媽的小通知" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "給爸爸媽媽的小通知" })).toBeVisible();
   await expect(leave.getByRole("button").nth(0)).toHaveText("留在遊戲");
   await expect(leave.getByRole("button", { name: "留在遊戲" })).toHaveClass(/btn-main/);
   await expect(leave.getByRole("button", { name: "確定前往" })).toHaveClass(/btn-ghost/);
@@ -342,9 +342,10 @@ test("result stars and quiz feedback at 360", async ({ page }) => {
     await page.getByRole("button", { name: index === questions.length - 1 ? "看結果" : "下一題" }).click();
   }
   await expect(page.locator(".star.lg.filled")).toHaveCount(1);
-  await expect(page.getByRole("heading", { name: "過關" })).toBeVisible();
-  await expect(page.getByText("還是寫過關")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "先過關", exact: true })).toBeVisible();
+  await expect(page.getByText("這一次是一顆星。地圖會幫你留下最高的一次（三顆星）。")).toBeVisible();
   await shot(page, "result-1-360");
+  await shot(page, "result-retry-note-360");
 });
 
 test("ohru wink and closed eyes at 360", async ({ page }) => {

@@ -67,8 +67,18 @@ export function QuizCard({
               type="button"
               className={`choice ${state}`}
               aria-disabled={picked ? true : undefined}
+              aria-label={
+                !picked
+                  ? undefined
+                  : choice.correct
+                    ? `正確答案：${choice.label}`
+                    : choice.id === picked
+                      ? `你選的，不正確：${choice.label}`
+                      : undefined
+              }
               onClick={() => choose(choice.id)}
             >
+              {state === "choice-right" ? "✓ " : state === "choice-wrong" ? "✕ " : ""}
               {choice.label}
             </button>
           );
