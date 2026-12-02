@@ -12,6 +12,7 @@ describe("large stars follow the real count", () => {
   it("only fills the stars that were earned, including the large ones", () => {
     expect(starClassName(true, true)).toBe("star lg filled");
     expect(starClassName(false, true)).toBe("star lg");
+    expect(starClassName(false, true)).not.toContain("filled");
     expect(starClassName(true, false)).toBe("star filled");
     expect(starClassName(false, false)).toBe("star");
     const classes = [0, 1, 2].map((index) => starClassName(index < 1, true));
@@ -47,7 +48,7 @@ describe("result and map notes", () => {
   it("calls a one-star finish 先過關, including when every answer is wrong", () => {
     const copy = resultCopy({ stars: 1, boss: false });
     expect(copy.headline).toBe("先過關");
-    expect(copy.detail).toBe("下一關可以打開。想再練也可以。");
+    expect(copy.detail).toBe("先過關。想再看懂一點，可以重看動畫。");
     expect(resultCopy({ stars: 1, boss: true }).headline).toBe("再練一次");
   });
 

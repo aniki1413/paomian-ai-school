@@ -109,6 +109,10 @@ export function sumStars(save: SaveV1) {
   return Object.values(save.levels).reduce((sum, level) => sum + (level.stars || 0), 0);
 }
 
+export function sumPoints(save: SaveV1) {
+  return Object.values(save.levels).reduce((sum, level) => sum + (level.points || 0), 0);
+}
+
 export function chapterOpen(save: SaveV1, id: ChapterId) {
   const index = CHAPTERS.findIndex((chapter) => chapter.id === id);
   if (index <= 0) return true;

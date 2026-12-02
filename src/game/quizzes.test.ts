@@ -36,15 +36,35 @@ const SPOKEN = [
   `第三句約定是：秘密不要進對話。電話、住址、學校，都先留著，不要打給它。`,
   `第四句約定是：要爸爸媽媽陪著用。不要一個人偷偷用，盒子也不算是會陪你的人。`,
   `下一章要先想好規則，再讓機器人開口。不要先把電話告訴它，也不要先相信它說的每一句話。`,
+  `先停下來，去問爸爸媽媽。電話是秘密，不管打幾碼，都要大人一起決定。`,
+  `聽起來怪怪的，就要再查一次。它講得再有自信，也可能講錯。`,
 ];
 
 describe("spoken quiz explanations", () => {
-  it("uses the 33 appendix lines and leaves the questions alone", () => {
+  it("uses the 35 appendix lines and leaves the questions alone", () => {
     const questions = Object.values(QUIZZES).flat();
-    expect(questions).toHaveLength(33);
+    expect(questions).toHaveLength(35);
     expect(questions.map((question) => question.explain)).toEqual(SPOKEN);
     expect(questions.map((question) => question.prompt).filter((prompt) => prompt.includes("親身經歷"))).toEqual([]);
     const lived = questions.find((question) => question.prompt === "它很會說故事，代表它去過那些地方嗎？");
     expect(lived?.choices.find((choice) => choice.correct)?.label).toBe("不代表。它沒有親身經歷");
+  });
+
+  it("stops the correct answer from being the long one, and limits 只有 distractors", () => {
+    const questions = Object.values(QUIZZES).flat();
+    const correctIsLongest = questions.filter((question) => {
+      const correct = question.choices.find((choice) => choice.correct);
+      const maxWrong = Math.max(...question.choices.filter((choice) => !choice.correct).map((choice) => choice.label.length));
+      return (correct?.label.length ?? 0) > maxWrong;
+    });
+    const onlyWrongs = questions.flatMap((question) =>
+      question.choices.filter((choice) => !choice.correct && choice.label.startsWith("只有")),
+    );
+    const onlyRights = questions.filter((question) =>
+      question.choices.some((choice) => choice.correct && choice.label.startsWith("只有")),
+    );
+    expect(correctIsLongest.length).toBeLessThanOrEqual(12);
+    expect(onlyWrongs.length).toBeLessThanOrEqual(4);
+    expect(onlyRights.length).toBeGreaterThanOrEqual(2);
   });
 });

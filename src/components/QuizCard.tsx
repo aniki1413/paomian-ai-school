@@ -1,7 +1,10 @@
 import { useRef, useState } from "react";
+import { arrangeQuiz } from "../game/arrange";
 import { answerVerdict, choiceFeedbackClass } from "../game/feedback";
 import type { Question } from "../game/quizzes";
 import { BackIcon } from "./icons";
+
+type Mark = "hit" | "miss" | "todo";
 
 export function QuizCard({
   title,
@@ -18,24 +21,28 @@ export function QuizCard({
   onBack: () => void;
   onDone: (correct: number, total: number) => void;
 }) {
+  const [arranged] = useState(() => arrangeQuiz(questions));
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
+  const [marks, setMarks] = useState<Mark[]>(() => arranged.map(() => "todo"));
   const correctRef = useRef(0);
-  const question = questions[index];
-  const last = index >= questions.length - 1;
+  const question = arranged[index];
+  const last = index >= arranged.length - 1;
   const pickedChoice = question.choices.find((choice) => choice.id === picked);
   const verdict = picked ? answerVerdict(Boolean(pickedChoice?.correct)) : null;
 
   function choose(id: string) {
     if (picked) return;
+    const right = Boolean(question.choices.find((item) => item.id === id)?.correct);
     setPicked(id);
-    if (question.choices.find((item) => item.id === id)?.correct) correctRef.current += 1;
+    if (right) correctRef.current += 1;
+    setMarks((current) => current.map((mark, markIndex) => (markIndex === index ? (right ? "hit" : "miss") : mark)));
   }
 
   function next() {
     if (!picked) return;
     if (last) {
-      onDone(correctRef.current, questions.length);
+      onDone(correctRef.current, arranged.length);
       return;
     }
     setIndex((value) => value + 1);
@@ -49,13 +56,18 @@ export function QuizCard({
           <BackIcon />
         </button>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p className="kicker">{boss ? "章節考" : "小考"} · 沒有配音</p>
+          <p className="kicker">{boss ? "章節考" : "小考"}</p>
           <h1 className="screen-title">{title}</h1>
         </div>
       </header>
       <p className="notice">{remember}</p>
-      <p className="muted" style={{ margin: 0, fontWeight: 800 }}>
-        第 {index + 1} / {questions.length} 題
+      <p className="quiz-meter">
+        <span>第 {index + 1} / {arranged.length} 題</span>
+        <span className="quiz-dots" aria-hidden="true">
+          {marks.map((mark, markIndex) => (
+            <span key={markIndex} className={`quiz-dot ${mark}`} />
+          ))}
+        </span>
       </p>
       <h2 style={{ margin: 0, fontSize: "1.25rem", lineHeight: 1.45 }}>{question.prompt}</h2>
       <div className="stack">

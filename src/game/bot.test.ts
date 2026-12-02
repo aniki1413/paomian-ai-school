@@ -4,6 +4,9 @@ import {
   LABEL_FALLBACK,
   LABEL_RULE,
   canFinishWorkshop,
+  chatProgressLabel,
+  chatReady,
+  completeRules,
   emptyDraft,
   repeatsEarlierHear,
   keywordsOf,
@@ -12,6 +15,7 @@ import {
   replyTo,
   workshopReady,
 } from "./bot";
+import { starsForWorkshop } from "./stars";
 import type { PersonaCard } from "./types";
 
 function card(overrides: Partial<PersonaCard> = {}): PersonaCard {
@@ -90,16 +94,45 @@ describe("rule matcher", () => {
     expect(replyTo(card(), "   ！  ").via).toBe("fallback");
   });
 
-  it("needs five rules, then a real chat, before those levels pass", () => {
+  it("needs five different rules, then a real chat with both outcomes", () => {
     const draft = emptyDraft();
     expect(workshopReady("b3", draft)).toBe(false);
-    draft.rules = [1, 2, 3, 4, 5].map((index) => ({ id: String(index), hear: `吃${index}`, say: "好" }));
+    draft.rules = [1, 2, 3, 4, 5].map((index) => ({ id: String(index), hear: `吃${index}`, say: "好呀" }));
+    expect(completeRules(draft)).toHaveLength(5);
     expect(workshopReady("b3", draft)).toBe(true);
-    expect(workshopReady("b4", draft, false)).toBe(false);
-    expect(workshopReady("b4", draft, true)).toBe(true);
-    expect(canFinishWorkshop("b4", draft, false)).toBe(false);
-    expect(canFinishWorkshop("b4", draft, true)).toBe(true);
-    expect(canFinishWorkshop("b3", draft, false)).toBe(true);
+    expect(starsForWorkshop("b3", draft)).toBe(3);
+    const thin = { sent: 3, rules: 0, fallbacks: 0 };
+    const ready = { sent: 3, rules: 1, fallbacks: 1 };
+    expect(chatReady(thin)).toBe(false);
+    expect(workshopReady("b4", draft, thin)).toBe(false);
+    expect(workshopReady("b4", draft, ready)).toBe(true);
+    expect(canFinishWorkshop("b4", draft, { sent: 2, rules: 1, fallbacks: 1 })).toBe(false);
+    expect(canFinishWorkshop("b4", draft, { sent: 3, rules: 3, fallbacks: 0 })).toBe(false);
+    expect(canFinishWorkshop("b4", draft, ready)).toBe(true);
+    expect(canFinishWorkshop("b3", draft)).toBe(true);
+    expect(starsForWorkshop("b4", draft, thin)).toBe(2);
+    expect(starsForWorkshop("b4", draft, ready)).toBe(3);
+    expect(starsForWorkshop("b1", draft)).toBe(3);
+    draft.rules.push({ id: "dup", hear: "吃1！", say: "還是好呀" });
+    expect(completeRules(draft)).toHaveLength(5);
+    expect(starsForWorkshop("b3", draft)).toBe(2);
+    expect(chatProgressLabel({ sent: 2, rules: 1, fallbacks: 0 })).toBe("已試 2/3 句，還沒試過找不到規則的情況");
+  });
+
+  it("does not count copies, one-character answers, echoes, or symbol-only hears", () => {
+    const draft = emptyDraft();
+    draft.rules = [
+      { id: "1", hear: "下雨", say: "帶傘" },
+      { id: "2", hear: "下雨！", say: "帶傘呀" },
+      { id: "3", hear: "1", say: "2" },
+      { id: "4", hear: "???", say: "什麼" },
+      { id: "5", hear: "想睡", say: "想睡" },
+      { id: "6", hear: "無聊", say: "呀" },
+      { id: "7", hear: "謝謝", say: "不客氣" },
+      { id: "8", hear: "貓", say: "喵嗚" },
+    ];
+    expect(completeRules(draft).map((rule) => rule.id)).toEqual(["1", "7", "8"]);
+    expect(workshopReady("b3", draft)).toBe(false);
   });
 
   it("warns when a later rule hears the same words as an earlier one", () => {

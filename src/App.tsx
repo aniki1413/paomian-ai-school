@@ -7,14 +7,14 @@ import { ScenePlayer } from "./components/ScenePlayer";
 import { SponsorGate } from "./components/SponsorGate";
 import { TitleScreen } from "./components/TitleScreen";
 import { Workshop } from "./components/Workshop";
-import { canFinishWorkshop, publishDraft } from "./game/bot";
+import { canFinishWorkshop, publishDraft, type ChatStats } from "./game/bot";
 import { levelById, nextLevelId } from "./game/content";
 import { episodeById } from "./game/episodes";
 import { QUIZZES } from "./game/quizzes";
 import { emptySave, levelOpen, loadSave, writeSave } from "./game/save";
 import { offerSponsor, type SponsorAd } from "./game/sponsor";
-import { quizPoints, starsForQuiz } from "./game/stars";
-import type { LessonId, SaveV1 } from "./game/types";
+import { quizPoints, starsForQuiz, starsForWorkshop, workshopPoints } from "./game/stars";
+import type { LessonId, SaveV1, WorkshopId } from "./game/types";
 
 type Screen =
   | { name: "title" }
@@ -22,7 +22,7 @@ type Screen =
   | { name: "lesson"; id: string; attempt: number }
   | { name: "quiz"; id: LessonId; attempt: number }
   | { name: "workshop"; id: string; attempt: number }
-  | { name: "result"; id: string; stars: 1 | 2 | 3; correct?: number; total?: number; attempt: number }
+  | { name: "result"; id: string; stars: 1 | 2 | 3; correct?: number; total?: number; points?: number; bestPoints?: number; attempt: number }
   | { name: "shelf" };
 
 export function App() {
@@ -125,9 +125,19 @@ export function App() {
           onBack={() => setScreen({ name: "map" })}
           onDone={(correct, total) => {
             const stars = starsForQuiz(correct, total);
-            const next = withStars(save, quizId, stars, quizPoints(correct, stars));
+            const points = quizPoints(correct, stars);
+            const next = withStars(save, quizId, stars, points);
             persist(next);
-            setScreen({ name: "result", id: quizId, stars, correct, total, attempt: screen.attempt });
+            setScreen({
+              name: "result",
+              id: quizId,
+              stars,
+              correct,
+              total,
+              points,
+              bestPoints: next.levels[quizId]?.points ?? points,
+              attempt: screen.attempt,
+            });
           }}
         />
       ) : null}
@@ -141,11 +151,12 @@ export function App() {
           onToggleMute={() => persist({ ...save, muted: !save.muted })}
           onBack={() => setScreen({ name: "map" })}
           onDraft={(draft) => persist({ ...save, draft })}
-          onFinish={(chattedNow) => {
-            const id = workshopLevel.id as "b1" | "b2" | "b3" | "b4" | "b5";
-            if (!canFinishWorkshop(id, save.draft, chattedNow)) return;
-            // 工坊沒有小考。做完步驟就 3 顆星，這是設計，不要改成依內容打分。
-            let next = withStars(save, workshopLevel.id, 3, 300);
+          onFinish={(chat: ChatStats) => {
+            const id = workshopLevel.id as WorkshopId;
+            if (!canFinishWorkshop(id, save.draft, chat)) return;
+            const stars = starsForWorkshop(id, save.draft, chat);
+            const points = workshopPoints(stars);
+            let next = withStars(save, workshopLevel.id, stars, points);
             if (workshopLevel.id === "b5") {
               const card = publishDraft(save.draft);
               const duplicate = save.works.some(
@@ -154,7 +165,14 @@ export function App() {
               if (!duplicate) next = { ...next, works: [...save.works, card] };
             }
             persist(next);
-            setScreen({ name: "result", id: workshopLevel.id, stars: 3, attempt: screen.attempt });
+            setScreen({
+              name: "result",
+              id: workshopLevel.id,
+              stars,
+              points,
+              bestPoints: next.levels[workshopLevel.id]?.points ?? points,
+              attempt: screen.attempt,
+            });
           }}
         />
       ) : null}
@@ -173,7 +191,14 @@ export function App() {
           })()}
           canShelf={screen.id === "b5" && save.works.length > 0}
           onMap={() => setScreen({ name: "map" })}
+          points={screen.points}
+          bestPoints={screen.bestPoints}
           onReplay={() => openLevel(screen.id, screen.attempt + 1)}
+          onQuizOnly={
+            levelById(screen.id)?.kind === "lesson"
+              ? () => setScreen({ name: "quiz", id: screen.id as LessonId, attempt: screen.attempt + 1 })
+              : undefined
+          }
           onNext={() => goNext(screen.id)}
           onShelf={() => setScreen({ name: "shelf" })}
         />

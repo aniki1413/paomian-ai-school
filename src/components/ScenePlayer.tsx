@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { buddyById, characterSrc } from "../game/content";
-import { portraitFile, showEyelidBar } from "../game/portrait";
+import { portraitFile } from "../game/portrait";
 import type { Beat } from "../game/episodes";
 import { shouldPlayVoice, voiceUrl } from "../game/voice";
 import type { BuddyId } from "../game/types";
@@ -84,8 +84,9 @@ export function ScenePlayer({
         data-speaker={beat.speaker}
         data-emotion={beat.emotion}
         data-audio={beat.audio ?? ""}
+        data-paused={paused ? "true" : "false"}
       >
-        <Portrait beat={beat} />
+        <Portrait beat={beat} index={index} />
       </div>
 
       <div className="progress" role="progressbar" aria-valuemin={1} aria-valuemax={beats.length} aria-valuenow={index + 1}>
@@ -147,10 +148,10 @@ export function ScenePlayer({
   );
 }
 
-function Portrait({ beat }: { beat: Beat }) {
+function Portrait({ beat, index }: { beat: Beat; index: number }) {
   if (beat.speaker === "narrator") {
     return (
-      <div className="narrator-scene" data-narrator-art="family">
+      <div className="narrator-scene" key={index} data-narrator-art="family">
         <p className="narrator-bubble">旁白</p>
         <div className="narrator-cast">
           <img src={characterSrc("dad.png")} alt="泡麵" />
@@ -160,13 +161,18 @@ function Portrait({ beat }: { beat: Beat }) {
       </div>
     );
   }
-  if (beat.speaker === "box") return <div className="glow-box">小盒子</div>;
+  if (beat.speaker === "box") {
+    return (
+      <div className="glow-box" key={index}>
+        小盒子
+      </div>
+    );
+  }
   const buddy = buddyById(beat.speaker);
   const file = portraitFile(beat.speaker, beat.emotion, buddy.img);
   return (
-    <div style={{ position: "relative", height: "100%", display: "flex", alignItems: "flex-end" }}>
+    <div className="sway" key={index}>
       <img className={`portrait emo-${beat.emotion}`} src={characterSrc(file)} alt={buddy.name} />
-      {showEyelidBar(beat.speaker, beat.emotion) ? <span className="lids" aria-hidden="true" /> : null}
     </div>
   );
 }
