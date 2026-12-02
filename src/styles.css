@@ -4,6 +4,8 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
+  /* 這個檔只有家人名字。其餘的字交給後面的系統字，避免方框。 */
+  unicode-range: U+002D, U+0044-0045, U+0047-0049, U+004F, U+0052, U+0055, U+0065, U+006F, U+0073, U+4E8B, U+4ED4, U+4F2F, U+5E79, U+6CE1, U+90AA, U+91CC, U+9577, U+9EB5, U+FF08-FF09;
 }
 
 :root {
@@ -384,6 +386,7 @@ button:not(:disabled),
   filter: drop-shadow(0 8px 0 rgb(44 36 32 / 0.12));
 }
 
+/* 延後：happy、think、flap 只有動作，不換表情圖。 */
 .emo-happy {
   animation: bob 1.1s ease-in-out infinite;
 }
@@ -398,10 +401,7 @@ button:not(:disabled),
   transform-origin: 70% 40%;
 }
 
-.emo-eyesClosed {
-  filter: brightness(0.92);
-}
-
+/* 眼皮黑條不使用。各角色眼位不同，蓋在這裡會落到額頭。OHRU 用閉眼圖。 */
 .lids {
   position: absolute;
   top: 28%;
@@ -549,6 +549,10 @@ button:not(:disabled),
 .overlay.center {
   align-items: center;
   z-index: 60;
+}
+
+.overlay.overlay-solid {
+  background: #2c2420;
 }
 
 .dialog {

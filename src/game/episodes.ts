@@ -4,6 +4,7 @@ import type { Emotion, LessonId, Speaker } from "./types";
  * 八集劇本。改台詞只改這個檔案。
  * 角色對白與企劃頁一致；旁白只負責把場景接起來。
  * audio 先留空字串。有檔名時，播放器才會播，而且只有角色對話框會播。
+ * 配音延後：錄音還沒有，不要在這裡填假的音檔。
  */
 export type Beat = {
   bg: string;
