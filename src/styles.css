@@ -149,8 +149,39 @@ button:not(:disabled),
   color: var(--color-cream);
 }
 
-.choice-bad {
-  background: #f6d5d0;
+.choice-right {
+  background: #1f8a4c;
+  color: var(--color-cream);
+  opacity: 1;
+}
+
+.choice-wrong {
+  background: #d43333;
+  color: var(--color-cream);
+  opacity: 1;
+}
+
+.choice-dim {
+  opacity: 0.45;
+}
+
+.choice[aria-disabled="true"] {
+  cursor: default;
+}
+
+.quiz-verdict {
+  margin: 0;
+  font-size: 1.85rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.quiz-verdict.good {
+  color: #1f8a4c;
+}
+
+.quiz-verdict.bad {
+  color: #d43333;
 }
 
 .topbar {

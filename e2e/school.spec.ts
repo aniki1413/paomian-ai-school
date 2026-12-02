@@ -280,3 +280,121 @@ test("course and chat stay on-device after the network drops", async ({ page }) 
   await expect(page.getByText("桌上這個會發亮的盒子，是新朋友嗎？")).toBeVisible();
   expect(remote).toEqual([]);
 });
+
+async function answer(page: Page, label: string) {
+  await page.getByRole("button", { name: label, exact: true }).click();
+}
+
+test("result stars and quiz feedback at 360", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("./");
+  await page.getByRole("button", { name: "開始闖關" }).click();
+  await dismissSponsor(page);
+  await page.getByRole("button", { name: "它是工具，不是新朋友", exact: true }).click();
+
+  const questions = QUIZZES.a1;
+  await finishScene(page);
+  const firstRight = questions[0].choices.find((choice) => choice.correct);
+  const firstWrong = questions[1].choices.find((choice) => !choice.correct);
+  if (!firstRight || !firstWrong) throw new Error("a1");
+  await answer(page, firstRight.label);
+  await expect(page.getByRole("status")).toContainText("答對了！");
+  await expect(page.locator(".choice-right")).toHaveCount(1);
+  await expect(page.locator(".choice-dim")).toHaveCount(3);
+  expect(await page.locator(".choice-right").evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+  await shot(page, "quiz-right-360");
+  await page.getByRole("button", { name: "下一題" }).click();
+  await answer(page, firstWrong.label);
+  await expect(page.getByRole("status")).toContainText("答錯了");
+  await expect(page.locator(".choice-wrong")).toHaveCount(1);
+  await expect(page.locator(".choice-right")).toHaveCount(1);
+  await expect(page.locator(".choice-dim")).toHaveCount(2);
+  expect(await page.locator(".choice-wrong").evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+  await shot(page, "quiz-wrong-360");
+  for (const question of questions.slice(2)) {
+    await page.getByRole("button", { name: question.choices.length === 4 ? "下一題" : "下一題" }).click();
+    const correct = question.choices.find((choice) => choice.correct);
+    if (!correct) throw new Error("choice");
+    await answer(page, correct.label);
+  }
+  await page.getByRole("button", { name: "看結果" }).click();
+  await expect(page.locator(".star.lg.filled")).toHaveCount(2);
+  await expect(page.locator(".star.lg")).toHaveCount(3);
+  await shot(page, "result-2-360");
+
+  await page.getByRole("button", { name: "再練一次" }).click();
+  await finishScene(page);
+  for (let index = 0; index < questions.length; index += 1) {
+    const correct = questions[index].choices.find((choice) => choice.correct);
+    if (!correct) throw new Error("choice");
+    await answer(page, correct.label);
+    await page.getByRole("button", { name: index === questions.length - 1 ? "看結果" : "下一題" }).click();
+  }
+  await expect(page.locator(".star.lg.filled")).toHaveCount(3);
+  await shot(page, "result-3-360");
+
+  await page.getByRole("button", { name: "再練一次" }).click();
+  await finishScene(page);
+  for (let index = 0; index < questions.length; index += 1) {
+    const wrong = questions[index].choices.find((choice) => !choice.correct);
+    if (!wrong) throw new Error("choice");
+    await answer(page, wrong.label);
+    await page.getByRole("button", { name: index === questions.length - 1 ? "看結果" : "下一題" }).click();
+  }
+  await expect(page.locator(".star.lg.filled")).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: "過關" })).toBeVisible();
+  await expect(page.getByText("還是寫過關")).toBeVisible();
+  await shot(page, "result-1-360");
+});
+
+test("ohru wink and closed eyes at 360", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "paomian-ai-school-v1",
+      JSON.stringify({
+        version: 1,
+        buddy: "dad",
+        muted: true,
+        levels: {
+          a1: { stars: 1, points: 1 },
+          a2: { stars: 1, points: 1 },
+          a3: { stars: 1, points: 1 },
+        },
+        works: [],
+      }),
+    );
+    localStorage.setItem(
+      "paomian-ai-sponsor-v1",
+      JSON.stringify({ lastShownAt: Date.now(), startsSinceShow: 0, nextIndex: 0 }),
+    );
+  });
+  await page.goto("./");
+  await page.getByRole("button", { name: "繼續闖關" }).click();
+  await page.getByRole("button", { name: "很久以前的一個問題", exact: true }).click();
+  await page.getByRole("button", { name: "暫停" }).click();
+  for (let step = 0; step < 8; step += 1) {
+    const speaker = await page.locator(".stage").getAttribute("data-speaker");
+    const emotion = await page.locator(".stage").getAttribute("data-emotion");
+    if (speaker === "ohru" && emotion === "wink") break;
+    await page.getByRole("button", { name: "下一句" }).click();
+  }
+  await expect(page.locator(".stage")).toHaveAttribute("data-emotion", "wink");
+  await expect(page.locator(".stage img")).toHaveAttribute("src", /ohru-wink\.png/);
+  await expect(page.locator(".lids")).toHaveCount(0);
+  await shot(page, "ohru-wink-360");
+
+  await page.getByRole("button", { name: "回到地圖" }).click();
+  await page.getByRole("button", { name: "用例子來教它", exact: true }).click();
+  await page.getByRole("button", { name: "暫停" }).click();
+  for (let step = 0; step < 8; step += 1) {
+    const speaker = await page.locator(".stage").getAttribute("data-speaker");
+    const emotion = await page.locator(".stage").getAttribute("data-emotion");
+    if (speaker === "ohru" && emotion === "eyesClosed") break;
+    await page.getByRole("button", { name: "下一句" }).click();
+  }
+  await expect(page.locator(".stage")).toHaveAttribute("data-emotion", "eyesClosed");
+  await expect(page.locator(".stage img")).toHaveAttribute("src", /ohru-eyes-closed\.png/);
+  await expect(page.locator(".lids")).toHaveCount(0);
+  await shot(page, "ohru-eyes-closed-360");
+});

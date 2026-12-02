@@ -1,6 +1,8 @@
+import { starClassName } from "../game/feedback";
+
 export function StarIcon({ filled, large = false }: { filled: boolean; large?: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" className={large ? "star lg filled" : filled ? "star filled" : "star"} aria-hidden="true">
+    <svg viewBox="0 0 24 24" className={starClassName(filled, large)} aria-hidden="true">
       <path d="M12 2.6l2.7 5.6 6.2.9-4.5 4.3 1.1 6.1L12 16.8 6.5 19.5l1.1-6.1L3.1 9.1l6.2-.9L12 2.6z" />
     </svg>
   );

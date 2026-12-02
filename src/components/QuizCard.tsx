@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { answerVerdict, choiceFeedbackClass } from "../game/feedback";
 import type { Question } from "../game/quizzes";
 import { BackIcon } from "./icons";
 
@@ -22,6 +23,8 @@ export function QuizCard({
   const correctRef = useRef(0);
   const question = questions[index];
   const last = index >= questions.length - 1;
+  const pickedChoice = question.choices.find((choice) => choice.id === picked);
+  const verdict = picked ? answerVerdict(Boolean(pickedChoice?.correct)) : null;
 
   function choose(id: string) {
     if (picked) return;
@@ -57,13 +60,13 @@ export function QuizCard({
       <h2 style={{ margin: 0, fontSize: "1.25rem", lineHeight: 1.45 }}>{question.prompt}</h2>
       <div className="stack">
         {question.choices.map((choice) => {
-          const state = !picked ? "" : choice.correct ? "choice-good" : choice.id === picked ? "choice-bad" : "";
+          const state = choiceFeedbackClass(picked, choice.id, Boolean(choice.correct));
           return (
             <button
               key={choice.id}
               type="button"
               className={`choice ${state}`}
-              disabled={Boolean(picked)}
+              aria-disabled={picked ? true : undefined}
               onClick={() => choose(choice.id)}
             >
               {choice.label}
@@ -71,6 +74,12 @@ export function QuizCard({
           );
         })}
       </div>
+      {verdict ? (
+        <p className={`quiz-verdict ${pickedChoice?.correct ? "good" : "bad"}`} role="status">
+          <span aria-hidden="true">{verdict.mark} </span>
+          {verdict.text}
+        </p>
+      ) : null}
       {picked ? (
         <div className="sticker" style={{ padding: "0.8rem 0.9rem" }}>
           <p style={{ margin: 0, fontWeight: 800, lineHeight: 1.5 }}>{question.explain}</p>

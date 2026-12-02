@@ -67,7 +67,7 @@ export const EPISODES: Episode[] = [
       say("dad", "很久以前有人問：隔著一扇門聊天，你分得出對方是人還是機器嗎？", 14000, "think", night),
       say("ligan", "那時候就有 AI 了嗎？", 8000, "think", night),
       say("lizhang", "還沒有。那時候只是開始想像：機器能不能模仿思考。", 12000, "idle", night),
-      say("ohru", "問題聽懂了，本貓再睜另一隻眼。", 8000, "idle", night),
+      say("ohru", "問題聽懂了，本貓再睜另一隻眼。", 8000, "wink", night),
     ],
   },
   {
