@@ -1,0 +1,193 @@
+import { useEffect, useState } from "react";
+import { Bookshelf } from "./components/Bookshelf";
+import { MapScreen } from "./components/MapScreen";
+import { QuizCard } from "./components/QuizCard";
+import { ResultView } from "./components/ResultView";
+import { ScenePlayer } from "./components/ScenePlayer";
+import { SponsorGate } from "./components/SponsorGate";
+import { TitleScreen } from "./components/TitleScreen";
+import { Workshop } from "./components/Workshop";
+import { canFinishWorkshop, publishDraft } from "./game/bot";
+import { levelById, nextLevelId } from "./game/content";
+import { episodeById } from "./game/episodes";
+import { QUIZZES } from "./game/quizzes";
+import { emptySave, levelOpen, loadSave, writeSave } from "./game/save";
+import { offerSponsor, type SponsorAd } from "./game/sponsor";
+import { quizPoints, starsForQuiz } from "./game/stars";
+import type { LessonId, SaveV1 } from "./game/types";
+
+type Screen =
+  | { name: "title" }
+  | { name: "map" }
+  | { name: "lesson"; id: string; attempt: number }
+  | { name: "quiz"; id: LessonId; attempt: number }
+  | { name: "workshop"; id: string; attempt: number }
+  | { name: "result"; id: string; stars: 1 | 2 | 3; correct?: number; total?: number; attempt: number }
+  | { name: "shelf" };
+
+export function App() {
+  const [save, setSave] = useState<SaveV1 | null>(null);
+  const [screen, setScreen] = useState<Screen>({ name: "title" });
+  const [ad, setAd] = useState<SponsorAd | null>(null);
+
+  useEffect(() => {
+    setSave(loadSave());
+  }, []);
+
+  if (!save) return <main className="page" />;
+
+  function persist(next: SaveV1) {
+    setSave(next);
+    writeSave(next);
+  }
+
+  function withStars(base: SaveV1, id: string, stars: number, points: number): SaveV1 {
+    const prev = base.levels[id];
+    return {
+      ...base,
+      levels: {
+        ...base.levels,
+        [id]: {
+          stars: Math.max(prev?.stars ?? 0, stars),
+          points: Math.max(prev?.points ?? 0, points),
+        },
+      },
+    };
+  }
+
+  function openLevel(id: string, attempt = 0) {
+    const level = levelById(id);
+    if (!level) return;
+    setScreen(level.kind === "lesson" ? { name: "lesson", id, attempt } : { name: "workshop", id, attempt });
+  }
+
+  function goNext(id: string) {
+    const next = nextLevelId(id);
+    if (!next) {
+      setScreen({ name: "map" });
+      return;
+    }
+    openLevel(next);
+  }
+
+  const lesson = screen.name === "lesson" ? episodeById(screen.id) : undefined;
+  const quizId = screen.name === "quiz" ? screen.id : null;
+  const workshopLevel = screen.name === "workshop" ? levelById(screen.id) : undefined;
+
+  return (
+    <main>
+      {screen.name === "title" ? (
+        <TitleScreen
+          save={save}
+          onStart={() => {
+            const offer = offerSponsor(window.location.search);
+            if (offer) {
+              setAd(offer);
+              return;
+            }
+            setScreen({ name: "map" });
+          }}
+        />
+      ) : null}
+
+      {screen.name === "map" ? (
+        <MapScreen
+          save={save}
+          onBuddy={(id) => persist({ ...save, buddy: id })}
+          onToggleMute={() => persist({ ...save, muted: !save.muted })}
+          onReset={() => persist(emptySave())}
+          onBack={() => setScreen({ name: "title" })}
+          onPlay={(id) => openLevel(id)}
+          onShelf={() => setScreen({ name: "shelf" })}
+        />
+      ) : null}
+
+      {screen.name === "lesson" && lesson ? (
+        <ScenePlayer
+          key={`${screen.id}-${screen.attempt}`}
+          title={lesson.title}
+          beats={lesson.beats}
+          muted={save.muted}
+          onToggleMute={() => persist({ ...save, muted: !save.muted })}
+          onBack={() => setScreen({ name: "map" })}
+          doneLabel="進入小考"
+          onDone={() => setScreen({ name: "quiz", id: lesson.id, attempt: screen.attempt })}
+        />
+      ) : null}
+
+      {screen.name === "quiz" && quizId ? (
+        <QuizCard
+          key={`${quizId}-${screen.attempt}`}
+          title={episodeById(quizId)?.title ?? quizId}
+          remember={episodeById(quizId)?.remember ?? ""}
+          boss={levelById(quizId)?.boss}
+          questions={QUIZZES[quizId]}
+          onBack={() => setScreen({ name: "map" })}
+          onDone={(correct, total) => {
+            const stars = starsForQuiz(correct, total);
+            const next = withStars(save, quizId, stars, quizPoints(correct, stars));
+            persist(next);
+            setScreen({ name: "result", id: quizId, stars, correct, total, attempt: screen.attempt });
+          }}
+        />
+      ) : null}
+
+      {screen.name === "workshop" && workshopLevel ? (
+        <Workshop
+          key={`${workshopLevel.id}-${screen.attempt}`}
+          level={workshopLevel}
+          draft={save.draft}
+          muted={save.muted}
+          onToggleMute={() => persist({ ...save, muted: !save.muted })}
+          onBack={() => setScreen({ name: "map" })}
+          onDraft={(draft) => persist({ ...save, draft })}
+          onFinish={(chattedNow) => {
+            const id = workshopLevel.id as "b1" | "b2" | "b3" | "b4" | "b5";
+            if (!canFinishWorkshop(id, save.draft, chattedNow)) return;
+            let next = withStars(save, workshopLevel.id, 3, 300);
+            if (workshopLevel.id === "b5") {
+              const card = publishDraft(save.draft);
+              const duplicate = save.works.some(
+                (work) => work.name === card.name && JSON.stringify(work.rules) === JSON.stringify(card.rules),
+              );
+              if (!duplicate) next = { ...next, works: [...save.works, card] };
+            }
+            persist(next);
+            setScreen({ name: "result", id: workshopLevel.id, stars: 3, attempt: screen.attempt });
+          }}
+        />
+      ) : null}
+
+      {screen.name === "result" ? (
+        <ResultView
+          id={screen.id}
+          stars={screen.stars}
+          correct={screen.correct}
+          total={screen.total}
+          canNext={(() => {
+            const next = nextLevelId(screen.id);
+            const level = next ? levelById(next) : undefined;
+            return Boolean(level && levelOpen(save, level));
+          })()}
+          canShelf={screen.id === "b5" && save.works.length > 0}
+          onMap={() => setScreen({ name: "map" })}
+          onReplay={() => openLevel(screen.id, screen.attempt + 1)}
+          onNext={() => goNext(screen.id)}
+          onShelf={() => setScreen({ name: "shelf" })}
+        />
+      ) : null}
+
+      {screen.name === "shelf" ? <Bookshelf works={save.works} onBack={() => setScreen({ name: "map" })} /> : null}
+
+      {ad ? (
+        <SponsorGate
+          ad={ad}
+          onDone={() => {
+            setAd(null);
+            setScreen({ name: "map" });
+          }}
+        />
+      ) : null}
+    </main>
+  );
+}
