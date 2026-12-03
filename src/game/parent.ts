@@ -21,7 +21,7 @@ export function starMarks(count: number) {
 }
 
 export function parentSummary(save: SaveV1) {
-  const streakDays = (save as SaveV1 & { streak?: { days?: number } }).streak?.days ?? 0;
+  const streakDays = save.streak?.days ?? 0;
   return {
     stars: sumStars(save),
     maxStars: MAX_STARS,

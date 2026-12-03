@@ -233,7 +233,7 @@ test("parents can read eight lessons and eight questions", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "給爸爸媽媽看" })).toBeVisible();
   await expect(page.locator(".parent-lesson")).toHaveCount(8);
   await expect(page.locator(".parent-talk")).toHaveCount(8);
-  await expect(page.getByText("還沒玩")).toHaveCount(8);
+  await expect(page.locator(".parent-lesson", { hasText: "還沒玩" })).toHaveCount(8);
   await expect(page.getByText("版權 2026 泡麵勲")).toBeVisible();
   await shot(page, "parent-360");
   await page.getByRole("button", { name: "回到地圖" }).click();
@@ -347,6 +347,27 @@ test("wide screens keep the first view usable", async ({ page }) => {
   await page.getByRole("button", { name: /打開書架/ }).click();
   await expectNoOverflow(page);
   await expect(page.getByRole("heading", { name: "自己做的機器人" })).toBeInViewport();
+});
+
+test("a streak of two days shows on the cover and one day does not", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "paomian-ai-school-v1",
+      JSON.stringify({ version: 1, buddy: "dad", muted: true, levels: { a1: { stars: 1, points: 1 } }, works: [], streak: { last: "2026-12-03", days: 1 } }),
+    );
+    localStorage.setItem("paomian-ai-sponsor-v1", JSON.stringify({ lastShownAt: Date.now(), startsSinceShow: 0, nextIndex: 0 }));
+  });
+  await page.goto("./");
+  await expect(page.getByText(/已連續玩/)).toHaveCount(0);
+  await page.evaluate(() => {
+    const raw = JSON.parse(localStorage.getItem("paomian-ai-school-v1") || "{}");
+    raw.streak = { last: "2026-12-03", days: 3 };
+    localStorage.setItem("paomian-ai-school-v1", JSON.stringify(raw));
+  });
+  await page.reload();
+  await expect(page.getByText("已連續玩 3 天 🔥")).toBeVisible();
+  await shot(page, "streak-360");
 });
 
 test("reduced motion shows a still sparkle instead of burst pieces", async ({ page }) => {

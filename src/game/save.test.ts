@@ -129,5 +129,8 @@ describe("unlock rules", () => {
     expect(loadSave().haptics).toBe(false);
     writeSave({ ...loaded, haptics: true });
     expect(loadSave().haptics).toBe(true);
+    expect(loadSave().streak).toBeUndefined();
+    writeSave({ ...loaded, streak: { last: "2026-12-03", days: 4 } });
+    expect(loadSave().streak).toEqual({ last: "2026-12-03", days: 4 });
   });
 });

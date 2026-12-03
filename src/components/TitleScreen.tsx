@@ -59,6 +59,9 @@ export function TitleScreen({ save, onStart }: { save: SaveV1; onStart: () => vo
         星星 {stars}/{MAX_STARS}
         {save.works.length ? ` · 作品 ${save.works.length}` : ""}
       </p>
+      {save.streak && save.streak.days >= 2 ? (
+        <p style={{ margin: 0, fontWeight: 900 }}>已連續玩 {save.streak.days} 天 🔥</p>
+      ) : null}
       <p className="muted" style={{ margin: 0, lineHeight: 1.5, fontWeight: 700 }}>
         給大約 8 到 12 歲。沒有注音，完全免費。進度只留在這台裝置，不收集個人資料。
       </p>

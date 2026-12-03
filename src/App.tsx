@@ -14,6 +14,7 @@ import { levelById, nextLevelId } from "./game/content";
 import { episodeById } from "./game/episodes";
 import { QUIZZES } from "./game/quizzes";
 import { newlyUnlocked } from "./game/progress";
+import { bumpStreak, localToday } from "./game/streak";
 import { chapterOpen, emptySave, levelOpen, loadSave, writeSave } from "./game/save";
 import { offerSponsor, type SponsorAd } from "./game/sponsor";
 import { quizPoints, starsForQuiz, starsForWorkshop, workshopPoints } from "./game/stars";
@@ -78,6 +79,7 @@ export function App() {
     const prev = base.levels[id];
     return {
       ...base,
+      streak: bumpStreak(base.streak, localToday()),
       levels: {
         ...base.levels,
         [id]: {
