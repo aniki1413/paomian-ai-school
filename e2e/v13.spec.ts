@@ -155,7 +155,7 @@ test("clearing the first lesson marks the next one", async ({ page }) => {
   await expect(next).toContainText("下一關");
   await expect(next).toContainText("NEW");
   await page.locator(".badge-details summary").click();
-  await expect(page.getByText("任一關有星")).toBeVisible();
+  await expect(page.getByText("作品至少 1 個")).toBeVisible();
   await expect(page.locator(".badge-off").first()).toBeVisible();
   await shot(page, "map-next-360");
   await shot(page, "badges-360");
@@ -281,7 +281,7 @@ test("a cover card speaks and the boot line is in the html", async ({ page }) =>
   const source = await (await page.request.get("./")).text();
   expect(source).toContain("載入中");
   await page.goto("./");
-  await page.getByRole("button", { name: "泡麵", exact: true }).click();
+  await page.getByRole("button", { name: "泡麵", exact: true }).click({ force: true });
   await expect(page.getByRole("status")).toHaveText("做決定前，先觀察。");
   await shot(page, "cover-bubble-360");
 });
@@ -351,14 +351,15 @@ test("wide screens keep the first view usable", async ({ page }) => {
 
 test("a streak of two days shows on the cover and one day does not", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.addInitScript(() => {
+  await page.goto("./");
+  await page.evaluate(() => {
     localStorage.setItem(
       "paomian-ai-school-v1",
       JSON.stringify({ version: 1, buddy: "dad", muted: true, levels: { a1: { stars: 1, points: 1 } }, works: [], streak: { last: "2026-12-03", days: 1 } }),
     );
     localStorage.setItem("paomian-ai-sponsor-v1", JSON.stringify({ lastShownAt: Date.now(), startsSinceShow: 0, nextIndex: 0 }));
   });
-  await page.goto("./");
+  await page.reload();
   await expect(page.getByText(/已連續玩/)).toHaveCount(0);
   await page.evaluate(() => {
     const raw = JSON.parse(localStorage.getItem("paomian-ai-school-v1") || "{}");

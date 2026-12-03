@@ -49,6 +49,10 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [screen.name]);
+
+  useEffect(() => {
     const onPrompt = (event: Event) => {
       event.preventDefault();
       setInstallEvent(event as InstallPrompt);

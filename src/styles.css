@@ -1103,4 +1103,21 @@ button:not(:disabled),
   .cover-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+
+  .buddy-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .buddy-pick img {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .buddy-pick .name-script {
+    font-size: 1.15rem;
+  }
+
+  .field textarea {
+    min-height: 3.2rem;
+  }
 }
