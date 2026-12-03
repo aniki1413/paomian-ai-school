@@ -1,0 +1,592 @@
+{
+ "version": 1,
+ "model": "eleven_multilingual_v2",
+ "format": "mp3 64kbps mono 44.1kHz",
+ "loudness": {
+  "lineLufs": -16,
+  "catchLufs": -22,
+  "catchGainDb": -6,
+  "catchGainPreApplied": true,
+  "note": "語助詞已在檔案內預先降 6 dB，播放時音量用 1.0，不要再乘 gain。"
+ },
+ "voices": {
+  "narrator": {
+   "name": "Alice",
+   "voiceId": "Xb7hH8MSUJpSbSDYk0k2",
+   "settings": {
+    "stability": 0.6,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   }
+  },
+  "box": {
+   "name": "Eric",
+   "voiceId": "cjVigY5qzO86Huf0OWal",
+   "settings": {
+    "stability": 0.85,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   }
+  },
+  "dad": {
+   "name": "George",
+   "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+   "settings": {
+    "stability": 0.6,
+    "similarity_boost": 0.8,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 0.95
+   }
+  },
+  "mom": {
+   "name": "Matilda",
+   "voiceId": "XrExE9yKIg1WjnnlVkGX",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.35,
+    "use_speaker_boost": true,
+    "speed": 0.95
+   }
+  },
+  "lizhang": {
+   "name": "Laura",
+   "voiceId": "FGY2WhTYpPnrIDTdsKH5",
+   "settings": {
+    "stability": 0.35,
+    "similarity_boost": 0.8,
+    "style": 0.55,
+    "use_speaker_boost": true,
+    "speed": 1.05
+   }
+  },
+  "ligan": {
+   "name": "Jessica",
+   "voiceId": "cgSgspJ2msm6clMCkdW9",
+   "settings": {
+    "stability": 0.3,
+    "similarity_boost": 0.8,
+    "style": 0.65,
+    "use_speaker_boost": true,
+    "speed": 1.05
+   }
+  },
+  "ohru": {
+   "name": "Roger",
+   "voiceId": "CwhRBWXzGAHq8TQ4Fs17",
+   "settings": {
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.4,
+    "use_speaker_boost": true,
+    "speed": 0.85
+   }
+  },
+  "idee": {
+   "name": "Chris",
+   "voiceId": "iP95p4xoKVk53GoZ742B",
+   "settings": {
+    "stability": 0.55,
+    "similarity_boost": 0.8,
+    "style": 0.3,
+    "use_speaker_boost": true,
+    "speed": 0.9
+   }
+  },
+  "goose": {
+   "name": "Charlie",
+   "voiceId": "IKne3meq5aSn9XLyUdCD",
+   "settings": {
+    "stability": 0.25,
+    "similarity_boost": 0.8,
+    "style": 0.7,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   }
+  }
+ },
+ "lines": {
+  "a1-01": {
+   "lesson": "a1",
+   "index": 0,
+   "speaker": "narrator",
+   "text": "客廳桌上，有一個會發亮的小盒子。",
+   "spokenText": "客廳桌上，有一個會發亮的小盒子。",
+   "file": "voice/a1/a1-01.mp3",
+   "catch": null,
+   "durationMs": 3657,
+   "bytes": 29509
+  },
+  "a1-02": {
+   "lesson": "a1",
+   "index": 1,
+   "speaker": "ligan",
+   "text": "桌上這個會發亮的盒子，是新朋友嗎？",
+   "spokenText": "桌上這個會發亮的盒子，是新朋友嗎？",
+   "file": "voice/a1/a1-02.mp3",
+   "catch": null,
+   "durationMs": 2978,
+   "bytes": 24075
+  },
+  "a1-03": {
+   "lesson": "a1",
+   "index": 2,
+   "speaker": "dad",
+   "text": "它很會回話，可是不是朋友。它是一種叫 AI 的工具。",
+   "spokenText": "它很會回話，可是不是朋友。它是一種叫 AI 的工具。",
+   "file": "voice/a1/a1-03.mp3",
+   "catch": null,
+   "durationMs": 4650,
+   "bytes": 37450
+  },
+  "a1-04": {
+   "lesson": "a1",
+   "index": 3,
+   "speaker": "mom",
+   "text": "朋友會想你、會難過。它沒有心跳，也不會真的喜歡誰。",
+   "spokenText": "朋友會想你、會難過。它沒有心跳，也不會真的喜歡誰。",
+   "file": "voice/a1/a1-04.mp3",
+   "catch": null,
+   "durationMs": 5277,
+   "bytes": 42465
+  },
+  "a1-05": {
+   "lesson": "a1",
+   "index": 4,
+   "speaker": "idee",
+   "text": "圓圓的重點，記在肚子裡：工具，不是朋友。咕嚕",
+   "spokenText": "圓圓的重點，記在肚子裡：工具，不是朋友。",
+   "file": "voice/a1/a1-05.mp3",
+   "catch": "idee",
+   "durationMs": 3918,
+   "bytes": 31598
+  },
+  "a2-01": {
+   "lesson": "a2",
+   "index": 0,
+   "speaker": "narrator",
+   "text": "夜晚的客廳。泡麵在說很久以前的故事。",
+   "spokenText": "夜晚的客廳。泡麵在說很久以前的故事。",
+   "file": "voice/a2/a2-01.mp3",
+   "catch": null,
+   "durationMs": 4075,
+   "bytes": 32852
+  },
+  "a2-02": {
+   "lesson": "a2",
+   "index": 1,
+   "speaker": "dad",
+   "text": "很久以前有人問：隔著一扇門聊天，你分得出對方是人還是機器嗎？",
+   "spokenText": "很久以前有人問：隔著一扇門聊天，你分得出對方是人還是機器嗎？",
+   "file": "voice/a2/a2-02.mp3",
+   "catch": null,
+   "durationMs": 5486,
+   "bytes": 44137
+  },
+  "a2-03": {
+   "lesson": "a2",
+   "index": 2,
+   "speaker": "ligan",
+   "text": "那時候就有 AI 了嗎？",
+   "spokenText": "那時候就有 AI 了嗎？",
+   "file": "voice/a2/a2-03.mp3",
+   "catch": null,
+   "durationMs": 1802,
+   "bytes": 14671
+  },
+  "a2-04": {
+   "lesson": "a2",
+   "index": 3,
+   "speaker": "lizhang",
+   "text": "還沒有。那時候只是開始想像：機器能不能模仿思考。",
+   "spokenText": "還沒有。那時候只是開始想像：機器能不能模仿思考。",
+   "file": "voice/a2/a2-04.mp3",
+   "catch": null,
+   "durationMs": 4519,
+   "bytes": 36405
+  },
+  "a2-05": {
+   "lesson": "a2",
+   "index": 4,
+   "speaker": "ohru",
+   "text": "問題聽懂了，本貓再睜另一隻眼。喵～",
+   "spokenText": "問題聽懂了，本貓再睜另一隻眼。",
+   "file": "voice/a2/a2-05.mp3",
+   "catch": "ohru",
+   "durationMs": 3527,
+   "bytes": 28464
+  },
+  "a3-01": {
+   "lesson": "a3",
+   "index": 0,
+   "speaker": "narrator",
+   "text": "全家圍著桌子，要幫點心幫手寫規則。",
+   "spokenText": "全家圍著桌子，要幫點心幫手寫規則。",
+   "file": "voice/a3/a3-01.mp3",
+   "catch": null,
+   "durationMs": 3971,
+   "bytes": 32016
+  },
+  "a3-02": {
+   "lesson": "a3",
+   "index": 1,
+   "speaker": "ligan",
+   "text": "我寫一則：如果有人說肚子餓，就回答先洗手再吃餅乾。",
+   "spokenText": "我寫一則：如果有人說肚子餓，就回答先洗手再吃餅乾。",
+   "file": "voice/a3/a3-02.mp3",
+   "catch": null,
+   "durationMs": 4780,
+   "bytes": 38495
+  },
+  "a3-03": {
+   "lesson": "a3",
+   "index": 2,
+   "speaker": "goose",
+   "text": "加我的！永遠給我蛋糕！矮鵝！",
+   "spokenText": "加我的！永遠給我蛋糕！",
+   "file": "voice/a3/a3-03.mp3",
+   "catch": "goose",
+   "durationMs": 2273,
+   "bytes": 18433
+  },
+  "a3-04": {
+   "lesson": "a3",
+   "index": 3,
+   "speaker": "mom",
+   "text": "規則是人寫的。寫錯，它就跟著錯。沒寫進去的，它也不會突然懂。",
+   "spokenText": "規則是人寫的。寫錯，它就跟著錯。沒寫進去的，它也不會突然懂。",
+   "file": "voice/a3/a3-04.mp3",
+   "catch": null,
+   "durationMs": 6139,
+   "bytes": 49362
+  },
+  "a3-05": {
+   "lesson": "a3",
+   "index": 4,
+   "speaker": "dad",
+   "text": "做決定前，先觀察。規則要先看清楚，再決定要不要讓它照做。",
+   "spokenText": "做決定前，先觀察。規則要先看清楚，再決定要不要讓它照做。",
+   "file": "voice/a3/a3-05.mp3",
+   "catch": null,
+   "durationMs": 5956,
+   "bytes": 47899
+  },
+  "a4-01": {
+   "lesson": "a4",
+   "index": 0,
+   "speaker": "narrator",
+   "text": "早餐店的桌旁。全家給小盒子看杯子和便當盒的照片。",
+   "spokenText": "早餐店的桌旁。全家給小盒子看杯子和便當盒的照片。",
+   "file": "voice/a4/a4-01.mp3",
+   "catch": null,
+   "durationMs": 5460,
+   "bytes": 43928
+  },
+  "a4-02": {
+   "lesson": "a4",
+   "index": 1,
+   "speaker": "ligan",
+   "text": "我們給它看很多杯子和便當盒的照片，請它分類。",
+   "spokenText": "我們給它看很多杯子和便當盒的照片，請它分類。",
+   "file": "voice/a4/a4-02.mp3",
+   "catch": null,
+   "durationMs": 3631,
+   "bytes": 29300
+  },
+  "a4-03": {
+   "lesson": "a4",
+   "index": 2,
+   "speaker": "lizhang",
+   "text": "如果不小心把便當盒也標成杯子，它下次就會分錯。",
+   "spokenText": "如果不小心把便當盒也標成杯子，它下次就會分錯。",
+   "file": "voice/a4/a4-03.mp3",
+   "catch": null,
+   "durationMs": 4258,
+   "bytes": 34315
+  },
+  "a4-04": {
+   "lesson": "a4",
+   "index": 3,
+   "speaker": "lizhang",
+   "text": "它不是真的認識杯子。它只是跟著例子，找相似的樣子。",
+   "spokenText": "它不是真的認識杯子。它只是跟著例子，找相似的樣子。",
+   "file": "voice/a4/a4-04.mp3",
+   "catch": null,
+   "durationMs": 4441,
+   "bytes": 35778
+  },
+  "a4-05": {
+   "lesson": "a4",
+   "index": 4,
+   "speaker": "ohru",
+   "text": "資料不好，本貓閉眼。它需要例子，例子也會害它學歪。喵～",
+   "spokenText": "資料不好，本貓閉眼。它需要例子，例子也會害它學歪。",
+   "file": "voice/a4/a4-05.mp3",
+   "catch": "ohru",
+   "durationMs": 5747,
+   "bytes": 46227
+  },
+  "a5-01": {
+   "lesson": "a5",
+   "index": 0,
+   "speaker": "narrator",
+   "text": "小盒子開始會講整段話，也會說故事。",
+   "spokenText": "小盒子開始會講整段話，也會說故事。",
+   "file": "voice/a5/a5-01.mp3",
+   "catch": null,
+   "durationMs": 3605,
+   "bytes": 29091
+  },
+  "a5-02": {
+   "lesson": "a5",
+   "index": 1,
+   "speaker": "ligan",
+   "text": "它會說故事，還會幫我想遊戲名字。它好像什麼都知道！",
+   "spokenText": "它會說故事，還會幫我想遊戲名字。它好像什麼都知道！",
+   "file": "voice/a5/a5-02.mp3",
+   "catch": null,
+   "durationMs": 4780,
+   "bytes": 38495
+  },
+  "a5-03": {
+   "lesson": "a5",
+   "index": 2,
+   "speaker": "dad",
+   "text": "它看過非常多句子，所以很會接話。可是它沒有去過那些地方。",
+   "spokenText": "它看過非常多句子，所以很會接話。可是它沒有去過那些地方。",
+   "file": "voice/a5/a5-03.mp3",
+   "catch": null,
+   "durationMs": 5277,
+   "bytes": 42465
+  },
+  "a5-04": {
+   "lesson": "a5",
+   "index": 3,
+   "speaker": "mom",
+   "text": "會說話，不代表它親身經歷過。",
+   "spokenText": "會說話，不代表它親身經歷過。",
+   "file": "voice/a5/a5-04.mp3",
+   "catch": null,
+   "durationMs": 2795,
+   "bytes": 22612
+  },
+  "a5-05": {
+   "lesson": "a5",
+   "index": 4,
+   "speaker": "lizhang",
+   "text": "重點是：它很會接話，但不是一個住在家裡的人。",
+   "spokenText": "重點是：它很會接話，但不是一個住在家裡的人。",
+   "file": "voice/a5/a5-05.mp3",
+   "catch": null,
+   "durationMs": 4075,
+   "bytes": 32852
+  },
+  "a6-01": {
+   "lesson": "a6",
+   "index": 0,
+   "speaker": "narrator",
+   "text": "里幹事問小盒子：明天桃園會不會下雨？",
+   "spokenText": "里幹事問小盒子：明天桃園會不會下雨？",
+   "file": "voice/a6/a6-01.mp3",
+   "catch": null,
+   "durationMs": 3814,
+   "bytes": 30763
+  },
+  "a6-02": {
+   "lesson": "a6",
+   "index": 1,
+   "speaker": "ligan",
+   "text": "我問它：明天桃園會不會下雨？它說會下草莓雨，記得帶盤子。",
+   "spokenText": "我問它：明天桃園會不會下雨？它說會下草莓雨，記得帶盤子。",
+   "file": "voice/a6/a6-02.mp3",
+   "catch": null,
+   "durationMs": 5564,
+   "bytes": 44764
+  },
+  "a6-03": {
+   "lesson": "a6",
+   "index": 2,
+   "speaker": "box",
+   "text": "會下草莓雨，記得帶盤子。",
+   "spokenText": "會下草莓雨，記得帶盤子。",
+   "file": "voice/a6/a6-03.mp3",
+   "catch": null,
+   "durationMs": 1959,
+   "bytes": 15925
+  },
+  "a6-04": {
+   "lesson": "a6",
+   "index": 3,
+   "speaker": "goose",
+   "text": "好棒！我要揮翅膀接草莓！矮鵝！",
+   "spokenText": "好棒！我要揮翅膀接草莓！",
+   "file": "voice/a6/a6-04.mp3",
+   "catch": "goose",
+   "durationMs": 2064,
+   "bytes": 16761
+  },
+  "a6-05": {
+   "lesson": "a6",
+   "index": 4,
+   "speaker": "ohru",
+   "text": "本貓把眼睛閉上。這聽起來不對。喵～",
+   "spokenText": "本貓把眼睛閉上。這聽起來不對。",
+   "file": "voice/a6/a6-05.mp3",
+   "catch": "ohru",
+   "durationMs": 3396,
+   "bytes": 27419
+  },
+  "a6-06": {
+   "lesson": "a6",
+   "index": 5,
+   "speaker": "lizhang",
+   "text": "窗外沒有草莓雨。它會一本正經地講錯，答案要再查一次。",
+   "spokenText": "窗外沒有草莓雨。它會一本正經地講錯，答案要再查一次。",
+   "file": "voice/a6/a6-06.mp3",
+   "catch": null,
+   "durationMs": 5120,
+   "bytes": 41212
+  },
+  "a7-01": {
+   "lesson": "a7",
+   "index": 0,
+   "speaker": "narrator",
+   "text": "里幹事正要把學校、電話和家裡住址打進去。",
+   "spokenText": "里幹事正要把學校、電話和家裡住址打進去。",
+   "file": "voice/a7/a7-01.mp3",
+   "catch": null,
+   "durationMs": 4206,
+   "bytes": 33897
+  },
+  "a7-02": {
+   "lesson": "a7",
+   "index": 1,
+   "speaker": "ligan",
+   "text": "我想輸入學校、電話和家裡住址，請它記住我。",
+   "spokenText": "我想輸入學校、電話和家裡住址，請它記住我。",
+   "file": "voice/a7/a7-02.mp3",
+   "catch": null,
+   "durationMs": 3683,
+   "bytes": 29718
+  },
+  "a7-03": {
+   "lesson": "a7",
+   "index": 2,
+   "speaker": "mom",
+   "text": "等一下。這些是秘密。",
+   "spokenText": "等一下。這些是秘密。",
+   "file": "voice/a7/a7-03.mp3",
+   "catch": null,
+   "durationMs": 1985,
+   "bytes": 16134
+  },
+  "a7-04": {
+   "lesson": "a7",
+   "index": 3,
+   "speaker": "dad",
+   "text": "送到外面以後，可能被存下來。我們也不知道誰會看到。",
+   "spokenText": "送到外面以後，可能被存下來。我們也不知道誰會看到。",
+   "file": "voice/a7/a7-04.mp3",
+   "catch": null,
+   "durationMs": 4728,
+   "bytes": 38077
+  },
+  "a7-05": {
+   "lesson": "a7",
+   "index": 4,
+   "speaker": "lizhang",
+   "text": "約定：真實姓名、電話、住址、學校、照片，先問爸爸媽媽。",
+   "spokenText": "約定：真實姓名、電話、住址、學校、照片，先問爸爸媽媽。",
+   "file": "voice/a7/a7-05.mp3",
+   "catch": null,
+   "durationMs": 5642,
+   "bytes": 45391
+  },
+  "a8-01": {
+   "lesson": "a8",
+   "index": 0,
+   "speaker": "narrator",
+   "text": "白紙上排著演化：問題、規則、例子、會說話。",
+   "spokenText": "白紙上排著演化：問題、規則、例子、會說話。",
+   "file": "voice/a8/a8-01.mp3",
+   "catch": null,
+   "durationMs": 4754,
+   "bytes": 38286
+  },
+  "a8-02": {
+   "lesson": "a8",
+   "index": 1,
+   "speaker": "lizhang",
+   "text": "我整理一下：問題、規則、例子、會說話。",
+   "spokenText": "我整理一下：問題、規則、例子、會說話。",
+   "file": "voice/a8/a8-02.mp3",
+   "catch": null,
+   "durationMs": 3788,
+   "bytes": 30554
+  },
+  "a8-03": {
+   "lesson": "a8",
+   "index": 2,
+   "speaker": "mom",
+   "text": "約定：它是工具。答案要再查。秘密不進對話。爸爸媽媽陪著用。",
+   "spokenText": "約定：它是工具。答案要再查。秘密不進對話。爸爸媽媽陪著用。",
+   "file": "voice/a8/a8-03.mp3",
+   "catch": null,
+   "durationMs": 6740,
+   "bytes": 54168
+  },
+  "a8-04": {
+   "lesson": "a8",
+   "index": 3,
+   "speaker": "ligan",
+   "text": "那我們也可以自己做一個小小的機器人嗎？",
+   "spokenText": "那我們也可以自己做一個小小的機器人嗎？",
+   "file": "voice/a8/a8-04.mp3",
+   "catch": null,
+   "durationMs": 2586,
+   "bytes": 20940
+  },
+  "a8-05": {
+   "lesson": "a8",
+   "index": 4,
+   "speaker": "dad",
+   "text": "可以。先想好規則，再讓它開口。下一章，我們自己做。",
+   "spokenText": "可以。先想好規則，再讓它開口。下一章，我們自己做。",
+   "file": "voice/a8/a8-05.mp3",
+   "catch": null,
+   "durationMs": 5303,
+   "bytes": 42674
+  }
+ },
+ "catch": {
+  "ohru": {
+   "text": "喵～",
+   "file": "voice/catch/ohru.mp3",
+   "gainDb": -6,
+   "gainPreApplied": true,
+   "durationMs": 1358,
+   "bytes": 11118
+  },
+  "idee": {
+   "text": "咕嚕",
+   "file": "voice/catch/idee.mp3",
+   "gainDb": -6,
+   "gainPreApplied": true,
+   "durationMs": 758,
+   "bytes": 6312
+  },
+  "goose": {
+   "text": "矮鵝！",
+   "file": "voice/catch/goose.mp3",
+   "gainDb": -6,
+   "gainPreApplied": true,
+   "durationMs": 758,
+   "bytes": 6312
+  }
+ }
+}
