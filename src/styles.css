@@ -1081,3 +1081,26 @@ button:not(:disabled),
     align-items: center;
   }
 }
+
+@media (min-width: 1024px) {
+  html {
+    font-size: 112.5%;
+  }
+
+  .page {
+    width: min(100%, 46rem);
+  }
+
+  .stage {
+    height: 44dvh;
+    max-height: 30rem;
+  }
+
+  .portrait {
+    max-height: 24rem;
+  }
+
+  .cover-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

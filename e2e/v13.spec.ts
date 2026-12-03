@@ -286,6 +286,69 @@ test("a cover card speaks and the boot line is in the html", async ({ page }) =>
   await shot(page, "cover-bubble-360");
 });
 
+async function expectNoOverflow(page: Page) {
+  const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(extra).toBeLessThanOrEqual(1);
+}
+
+test("wide screens keep the first view usable", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("./");
+  await expectNoOverflow(page);
+  await expect(page.getByRole("heading", { name: /泡麵家/ })).toBeInViewport();
+  await expect(page.getByRole("button", { name: /開始闖關|繼續闖關/ })).toBeInViewport();
+  await shot(page, "wide-cover-1280", false);
+  await openMap(page);
+  await expectNoOverflow(page);
+  await expect(page.getByRole("heading", { name: "AI 小學堂" })).toBeInViewport();
+  await expect(page.locator(".level-grid .choice").first()).toBeInViewport();
+  await shot(page, "wide-map-1280", false);
+  await page.getByRole("button", { name: "它是工具，不是新朋友", exact: true }).click();
+  await page.getByRole("button", { name: "暫停" }).click();
+  await expectNoOverflow(page);
+  await expect(page.locator(".stage")).toBeInViewport();
+  await expect(page.getByRole("button", { name: "下一句" })).toBeInViewport();
+  await shot(page, "wide-scene-1280", false);
+  await finishScene(page);
+  await expectNoOverflow(page);
+  await expect(page.locator("h2")).toBeInViewport();
+  await expect(page.locator(".choice").first()).toBeInViewport();
+  await shot(page, "wide-quiz-1280", false);
+  const total = QUIZZES.a1.length;
+  for (let index = 0; index < total; index += 1) {
+    await answerShown(page, true);
+    await page.getByRole("button", { name: index === total - 1 ? "看結果" : "下一題" }).click();
+  }
+  await expectNoOverflow(page);
+  await expect(page.getByRole("heading", { name: "過關" })).toBeInViewport();
+  await expect(page.getByRole("button", { name: "回到地圖" })).toBeInViewport();
+  await page.getByRole("button", { name: "回到地圖" }).click();
+  await page.getByRole("button", { name: "給爸爸媽媽看" }).click();
+  await expectNoOverflow(page);
+  await expect(page.getByRole("heading", { name: "給爸爸媽媽看" })).toBeInViewport();
+  await expect(page.getByText("總覽")).toBeInViewport();
+  await page.getByRole("button", { name: "回到地圖" }).click();
+  await page.evaluate(() => {
+    const raw = JSON.parse(localStorage.getItem("paomian-ai-school-v1") || "{}");
+    const levels = raw.levels || {};
+    for (const id of ["a1", "a2", "a3", "a4", "a5", "a6", "a7"]) levels[id] = { stars: 1, points: 1 };
+    levels.a8 = { stars: 2, points: 1 };
+    raw.levels = levels;
+    raw.works = raw.works || [];
+    localStorage.setItem("paomian-ai-school-v1", JSON.stringify(raw));
+  });
+  await page.reload();
+  await openMap(page);
+  await page.getByRole("button", { name: "給機器人取名字", exact: true }).click();
+  await expectNoOverflow(page);
+  await expect(page.getByRole("heading", { name: "給機器人取名字" })).toBeInViewport();
+  await expect(page.getByRole("button", { name: "名字取好了" })).toBeInViewport();
+  await page.getByRole("button", { name: "回到地圖" }).click();
+  await page.getByRole("button", { name: /打開書架/ }).click();
+  await expectNoOverflow(page);
+  await expect(page.getByRole("heading", { name: "自己做的機器人" })).toBeInViewport();
+});
+
 test("reduced motion shows a still sparkle instead of burst pieces", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.emulateMedia({ reducedMotion: "reduce" });
