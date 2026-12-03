@@ -15,11 +15,11 @@ export const BUDDIES: Array<{
 }> = [
   { id: "dad", name: "泡麵", role: "爸爸", line: "做決定前，先觀察。", img: "dad.png" },
   { id: "mom", name: "邪仔", role: "媽媽", line: "慢慢看，不急著下結論。", img: "mom.png" },
-  { id: "lizhang", name: "里長伯", role: "姐姐", line: "我來幫大家整理重點。", img: "lizhang.png" },
+  { id: "lizhang", name: "里長伯", role: "姐姐", line: "來！我幫大家把重點整理好。", img: "lizhang.png" },
   { id: "ligan", name: "里幹事", role: "妹妹", line: "這題我也好想知道！", img: "ligan.png" },
   { id: "ohru", name: "OHRU", role: "貓", line: withCatchphrase("ohru", "本貓只在看懂的時候睜眼。"), img: "ohru.png" },
   { id: "idee", name: "I-DEE", role: "鱷魚", line: withCatchphrase("idee", "圓圓的重點，記在肚子裡。"), img: "idee.png" },
-  { id: "goose", name: "I-Goose", role: "天鵝", line: withCatchphrase("goose", "答對了就揮一下翅膀。"), img: "goose.png" },
+  { id: "goose", name: "I-Goose", role: "天鵝", line: withCatchphrase("goose", "答對了我就揮翅膀，還想再搗蛋！"), img: "goose.png" },
 ];
 
 export const CHAPTERS: Array<{

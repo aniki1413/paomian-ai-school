@@ -79,7 +79,7 @@ describe("spoken catchphrases", () => {
     expect(BUDDY_CHEER.goose.wrong.slice(0, 2)).toEqual(["翅膀軟軟的，再試一次！矮鵝！", "翅膀收一收，看解答吧。矮鵝！"]);
     expect(BUDDIES.find((buddy) => buddy.id === "ohru")?.line).toBe("本貓只在看懂的時候睜眼。喵～");
     expect(BUDDIES.find((buddy) => buddy.id === "idee")?.line).toBe("圓圓的重點，記在肚子裡。咕嚕");
-    expect(BUDDIES.find((buddy) => buddy.id === "goose")?.line).toBe("答對了就揮一下翅膀。矮鵝！");
+    expect(BUDDIES.find((buddy) => buddy.id === "goose")?.line).toBe("答對了我就揮翅膀，還想再搗蛋！矮鵝！");
   });
 
   it("does not put these endings on family lines or the shared cheers", () => {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { BUDDY_CHEER } from "./cheer";
 import { BUDDIES } from "./content";
 import { EPISODES } from "./episodes";
 import { QUIZZES } from "./quizzes";
@@ -128,5 +129,9 @@ describe("quizzes and stars", () => {
       ["goose", "I-Goose", "天鵝"],
     ]);
     expect(BUDDIES.find((buddy) => buddy.id === "dad")?.line).toBe("做決定前，先觀察。");
+    expect(BUDDIES.find((buddy) => buddy.id === "lizhang")?.line).toBe("來！我幫大家把重點整理好。");
+    expect(BUDDY_CHEER.lizhang.right[0]).toBe("哈，重點整理好了，你全都抓到。");
+    expect(BUDDY_CHEER.lizhang.wrong[0]).toBe("沒關係，我來幫你把重點排一次。");
+    expect(BUDDIES.find((buddy) => buddy.id === "goose")?.line).toBe("答對了我就揮翅膀，還想再搗蛋！矮鵝！");
   });
 });
