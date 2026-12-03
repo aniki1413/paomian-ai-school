@@ -226,6 +226,20 @@ test("workshop buttons are large enough to tap", async ({ page }) => {
   await expectTapTargets(page);
 });
 
+test("parents can read eight lessons and eight questions", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openMap(page);
+  await page.getByRole("button", { name: "給爸爸媽媽看" }).click();
+  await expect(page.getByRole("heading", { name: "給爸爸媽媽看" })).toBeVisible();
+  await expect(page.locator(".parent-lesson")).toHaveCount(8);
+  await expect(page.locator(".parent-talk")).toHaveCount(8);
+  await expect(page.getByText("還沒玩")).toHaveCount(8);
+  await expect(page.getByText("版權 2026 泡麵勲")).toBeVisible();
+  await shot(page, "parent-360");
+  await page.getByRole("button", { name: "回到地圖" }).click();
+  await expect(page.getByRole("heading", { name: "AI 小學堂" })).toBeVisible();
+});
+
 test("reduced motion shows a still sparkle instead of burst pieces", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.emulateMedia({ reducedMotion: "reduce" });

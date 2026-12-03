@@ -500,6 +500,38 @@ button:not(:disabled),
   color: var(--color-muted);
 }
 
+.parent-list {
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.parent-lesson,
+.parent-talk {
+  margin: 0;
+  padding: 0.45rem 0;
+  border-top: 2px solid rgb(44 36 32 / 0.12);
+  font-weight: 800;
+  line-height: 1.55;
+}
+
+@media print {
+  .btn-main,
+  .btn-ghost,
+  .icon-btn,
+  .no-print {
+    display: none !important;
+  }
+
+  body,
+  .page,
+  .sticker {
+    background: #fff !important;
+    color: #000 !important;
+    box-shadow: none !important;
+  }
+}
+
 .chapter-banner {
   margin: 0 0 0.45rem;
   padding: 0.45rem 0.7rem;

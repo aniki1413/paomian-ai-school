@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Bookshelf } from "./components/Bookshelf";
 import { MapScreen } from "./components/MapScreen";
+import { ParentView } from "./components/ParentView";
 import { QuizCard } from "./components/QuizCard";
 import { ResultView } from "./components/ResultView";
 import { ScenePlayer } from "./components/ScenePlayer";
@@ -25,7 +26,8 @@ type Screen =
   | { name: "quiz"; id: LessonId; attempt: number }
   | { name: "workshop"; id: string; attempt: number }
   | { name: "result"; id: string; stars: 1 | 2 | 3; correct?: number; total?: number; points?: number; bestPoints?: number; attempt: number; badges: string[] }
-  | { name: "shelf" };
+  | { name: "shelf" }
+  | { name: "parent" };
 
 export function App() {
   const [save, setSave] = useState<SaveV1 | null>(null);
@@ -123,6 +125,7 @@ export function App() {
             openLevel(id);
           }}
           onShelf={() => leaveMap({ name: "shelf" })}
+          onParent={() => leaveMap({ name: "parent" })}
           freshIds={freshIds}
           chapterTwoBanner={chapterTwoBanner}
         />
@@ -244,6 +247,8 @@ export function App() {
       ) : null}
 
       {screen.name === "shelf" ? <Bookshelf works={save.works} onBack={() => setScreen({ name: "map" })} /> : null}
+
+      {screen.name === "parent" ? <ParentView save={save} onBack={() => setScreen({ name: "map" })} /> : null}
 
       {ad ? (
         <SponsorGate

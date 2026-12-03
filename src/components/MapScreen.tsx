@@ -19,6 +19,7 @@ export function MapScreen({
   onBack,
   onPlay,
   onShelf,
+  onParent,
   freshIds = [],
   chapterTwoBanner = false,
 }: {
@@ -30,6 +31,7 @@ export function MapScreen({
   onBack: () => void;
   onPlay: (id: string) => void;
   onShelf: () => void;
+  onParent: () => void;
   freshIds?: LevelId[];
   chapterTwoBanner?: boolean;
 }) {
@@ -198,6 +200,9 @@ export function MapScreen({
         </p>
         <button type="button" className="btn-main btn-block" onClick={onShelf}>
           打開書架{save.works.length ? ` · ${save.works.length}` : ""}
+        </button>
+        <button type="button" className="btn-ghost btn-block" onClick={onParent} style={{ marginTop: "0.6rem" }}>
+          給爸爸媽媽看
         </button>
       </article>
 
