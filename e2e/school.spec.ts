@@ -521,7 +521,7 @@ async function readPositions(page: Page) {
   return positions;
 }
 
-test("quiz checks move, and a second try is not the same row", async ({ page }) => {
+test("quiz answers do not sit in one slot", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("./");
   await page.getByRole("button", { name: "開始闖關" }).click();

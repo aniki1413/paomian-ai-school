@@ -110,7 +110,7 @@ describe("rule matcher", () => {
     expect(canFinishWorkshop("b4", draft, { sent: 3, rules: 3, fallbacks: 0 })).toBe(false);
     expect(canFinishWorkshop("b4", draft, ready)).toBe(true);
     expect(canFinishWorkshop("b3", draft)).toBe(true);
-    expect(starsForWorkshop("b4", draft, thin)).toBe(2);
+    expect(starsForWorkshop("b4", draft, thin)).toBe(1);
     expect(starsForWorkshop("b4", draft, ready)).toBe(3);
     expect(starsForWorkshop("b1", draft)).toBe(3);
     draft.rules.push({ id: "dup", hear: "吃1！", say: "還是好呀" });

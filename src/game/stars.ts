@@ -21,7 +21,7 @@ export function starsForWorkshop(id: WorkshopId, draft: DraftBot, chat?: ChatSta
     return rulesLookUneven(draft) ? 2 : 3;
   }
   if (chat && chatReady(chat)) return 3;
-  if ((chat?.sent ?? 0) >= 3) return 2;
+  // b4 要試到命中與後備兩種結果才完成，所以固定 3 星
   return 1;
 }
 
