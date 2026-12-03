@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { arrangeQuiz } from "../game/arrange";
 import { answerVerdict, choiceFeedbackClass } from "../game/feedback";
 import type { Question } from "../game/quizzes";
+import { buzz, playSfx } from "../lib/audio";
 import { BackIcon } from "./icons";
 
 type Mark = "hit" | "miss" | "todo";
@@ -11,6 +12,8 @@ export function QuizCard({
   remember,
   boss,
   questions,
+  muted,
+  haptics,
   onBack,
   onDone,
 }: {
@@ -18,6 +21,8 @@ export function QuizCard({
   remember: string;
   boss?: boolean;
   questions: Question[];
+  muted: boolean;
+  haptics: boolean;
   onBack: () => void;
   onDone: (correct: number, total: number) => void;
 }) {
@@ -34,6 +39,14 @@ export function QuizCard({
   function choose(id: string) {
     if (picked) return;
     const right = Boolean(question.choices.find((item) => item.id === id)?.correct);
+    playSfx("tap", { muted });
+    if (right) {
+      playSfx("right", { muted });
+      buzz("right", haptics);
+    } else {
+      playSfx("wrong", { muted });
+      buzz("wrong", haptics);
+    }
     setPicked(id);
     if (right) correctRef.current += 1;
     setMarks((current) => current.map((mark, markIndex) => (markIndex === index ? (right ? "hit" : "miss") : mark)));

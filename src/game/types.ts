@@ -48,6 +48,8 @@ export type SaveV1 = {
   version: 1;
   buddy: BuddyId;
   muted: boolean;
+  /** 選填。舊存檔沒有這個欄位時，載入後當成開。 */
+  haptics?: boolean;
   levels: Record<string, LevelScore>;
   works: PersonaCard[];
   draft: DraftBot;

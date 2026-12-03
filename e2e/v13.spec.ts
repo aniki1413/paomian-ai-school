@@ -1,0 +1,98 @@
+import { copyFileSync, mkdirSync } from "node:fs";
+import { expect, test, type Page } from "@playwright/test";
+
+const SHOT_DIR = "e2e/artifacts";
+
+async function shot(page: Page, name: string, fullPage = true) {
+  mkdirSync(SHOT_DIR, { recursive: true });
+  const file = `${SHOT_DIR}/${name}.png`;
+  await page.screenshot({ path: file, fullPage });
+  try {
+    mkdirSync("/opt/cursor/artifacts", { recursive: true });
+    copyFileSync(file, `/opt/cursor/artifacts/${name}.png`);
+  } catch {
+    // The report folder is only there in the cloud agent.
+  }
+}
+
+async function dismissSponsor(page: Page) {
+  const later = page.getByRole("button", { name: "下次再說" });
+  if (await later.isVisible().catch(() => false)) await later.click();
+}
+
+async function openMap(page: Page) {
+  await page.goto("./");
+  const start = page.getByRole("button", { name: /開始闖關|繼續闖關/ });
+  await start.click();
+  await dismissSponsor(page);
+  await expect(page.getByRole("heading", { name: "AI 小學堂" })).toBeVisible();
+}
+
+async function finishScene(page: Page) {
+  const pause = page.getByRole("button", { name: "暫停" });
+  if (await pause.isVisible().catch(() => false)) await pause.click();
+  for (let step = 0; step < 12; step += 1) {
+    const enter = page.getByRole("button", { name: "進入小考" });
+    if (await enter.isVisible().catch(() => false)) {
+      await enter.click();
+      return;
+    }
+    await page.getByRole("button", { name: "下一句" }).click();
+  }
+  throw new Error("場景沒有進入小考");
+}
+
+async function installAudioCounter(page: Page) {
+  await page.addInitScript(() => {
+    const host = window as Window & { __audioContexts?: number; webkitAudioContext?: typeof AudioContext };
+    host.__audioContexts = 0;
+    const Original = window.AudioContext;
+    if (!Original) return;
+    function CountingAudioContext(this: AudioContext, options?: AudioContextOptions) {
+      host.__audioContexts = (host.__audioContexts ?? 0) + 1;
+      return new Original(options);
+    }
+    CountingAudioContext.prototype = Original.prototype;
+    window.AudioContext = CountingAudioContext as unknown as typeof AudioContext;
+    host.webkitAudioContext = window.AudioContext;
+  });
+}
+
+test("sound switch stays off after reload", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openMap(page);
+  const sound = page.getByRole("button", { name: /聲音與音效/ });
+  await sound.scrollIntoViewIfNeeded();
+  await expect(sound).toHaveAttribute("aria-pressed", "true");
+  await sound.click();
+  await expect(sound).toHaveAttribute("aria-pressed", "false");
+  await expect(sound).toContainText("關");
+  await shot(page, "settings-360");
+  const muted = await page.evaluate(() => JSON.parse(localStorage.getItem("paomian-ai-school-v1") || "{}").muted);
+  expect(muted).toBe(true);
+  await page.reload();
+  await openMap(page);
+  await expect(page.getByRole("button", { name: /聲音與音效/ })).toContainText("關");
+  await expect(page.getByRole("button", { name: /聲音與音效/ })).toHaveAttribute("aria-pressed", "false");
+});
+
+test("answering builds an audio context only while sound is on", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await installAudioCounter(page);
+  await openMap(page);
+  await page.getByRole("button", { name: "它是工具，不是新朋友", exact: true }).click();
+  await finishScene(page);
+  await page.locator(".choice").first().click();
+  const heard = await page.evaluate(() => (window as Window & { __audioContexts?: number }).__audioContexts ?? 0);
+  expect(heard).toBeGreaterThan(0);
+
+  await installAudioCounter(page);
+  await page.goto("./");
+  await openMap(page);
+  await page.getByRole("button", { name: /聲音與音效/ }).click();
+  await page.getByRole("button", { name: "它是工具，不是新朋友", exact: true }).click();
+  await finishScene(page);
+  await page.locator(".choice").first().click();
+  const quiet = await page.evaluate(() => (window as Window & { __audioContexts?: number }).__audioContexts ?? 0);
+  expect(quiet).toBe(0);
+});

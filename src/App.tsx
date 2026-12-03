@@ -95,6 +95,7 @@ export function App() {
           save={save}
           onBuddy={(id) => persist({ ...save, buddy: id })}
           onToggleMute={() => persist({ ...save, muted: !save.muted })}
+          onToggleHaptics={() => persist({ ...save, haptics: save.haptics === false })}
           onReset={() => persist(emptySave())}
           onBack={() => setScreen({ name: "title" })}
           onPlay={(id) => openLevel(id)}
@@ -122,6 +123,8 @@ export function App() {
           remember={episodeById(quizId)?.remember ?? ""}
           boss={levelById(quizId)?.boss}
           questions={QUIZZES[quizId]}
+          muted={save.muted}
+          haptics={save.haptics !== false}
           onBack={() => setScreen({ name: "map" })}
           onDone={(correct, total) => {
             const stars = starsForQuiz(correct, total);

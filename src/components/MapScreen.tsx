@@ -3,12 +3,14 @@ import { BUDDIES, CHAPTERS, MAX_STARS, characterSrc, levelsIn } from "../game/co
 import { MAP_BEST_STAR_NOTE } from "../game/feedback";
 import { chapterOpen, levelOpen, sumPoints, sumStars } from "../game/save";
 import type { BuddyId, SaveV1 } from "../game/types";
+import { hapticsSupported, playSfx } from "../lib/audio";
 import { BackIcon, LockIcon, Stars, VolumeIcon } from "./icons";
 
 export function MapScreen({
   save,
   onBuddy,
   onToggleMute,
+  onToggleHaptics,
   onReset,
   onBack,
   onPlay,
@@ -17,6 +19,7 @@ export function MapScreen({
   save: SaveV1;
   onBuddy: (id: BuddyId) => void;
   onToggleMute: () => void;
+  onToggleHaptics: () => void;
   onReset: () => void;
   onBack: () => void;
   onPlay: (id: string) => void;
@@ -24,6 +27,8 @@ export function MapScreen({
 }) {
   const [armReset, setArmReset] = useState(false);
   const buddy = BUDDIES.find((item) => item.id === save.buddy) ?? BUDDIES[0];
+  const canVibrate = hapticsSupported();
+  const hapticsOn = save.haptics !== false;
   return (
     <section className="page stack">
       <header className="topbar">
@@ -67,7 +72,10 @@ export function MapScreen({
             type="button"
             className={item.id === save.buddy ? "buddy-pick on" : "buddy-pick"}
             aria-pressed={item.id === save.buddy}
-            onClick={() => onBuddy(item.id)}
+            onClick={() => {
+              playSfx("tap", { muted: save.muted });
+              onBuddy(item.id);
+            }}
           >
             <img src={characterSrc(item.img)} alt="" />
             <span className="name-script">{item.name}</span>
@@ -139,6 +147,30 @@ export function MapScreen({
         <button type="button" className="btn-main btn-block" onClick={onShelf}>
           打開書架{save.works.length ? ` · ${save.works.length}` : ""}
         </button>
+      </article>
+
+      <article className="sticker settings-card" style={{ padding: "0.9rem" }}>
+        <p className="kicker">設定</p>
+        <h2 style={{ margin: "0.15rem 0 0.7rem", fontSize: "1.35rem" }}>聲音與裝置</h2>
+        <div className="stack">
+          <button type="button" className="btn-ghost btn-block" aria-pressed={!save.muted} onClick={onToggleMute}>
+            聲音與音效　{save.muted ? "關" : "開"}
+          </button>
+          <button
+            type="button"
+            className="btn-ghost btn-block"
+            aria-pressed={hapticsOn}
+            disabled={!canVibrate}
+            onClick={onToggleHaptics}
+          >
+            震動回饋　{hapticsOn ? "開" : "關"}
+          </button>
+          {canVibrate ? null : (
+            <p className="muted" style={{ margin: 0, fontWeight: 800 }}>
+              這台裝置不支援震動
+            </p>
+          )}
+        </div>
       </article>
 
       <div className="row" style={{ justifyContent: "space-between" }}>
