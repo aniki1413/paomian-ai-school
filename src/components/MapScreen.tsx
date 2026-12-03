@@ -20,6 +20,8 @@ export function MapScreen({
   onPlay,
   onShelf,
   onParent,
+  showInstall = false,
+  onInstall,
   freshIds = [],
   chapterTwoBanner = false,
 }: {
@@ -32,6 +34,8 @@ export function MapScreen({
   onPlay: (id: string) => void;
   onShelf: () => void;
   onParent: () => void;
+  showInstall?: boolean;
+  onInstall?: () => void;
   freshIds?: LevelId[];
   chapterTwoBanner?: boolean;
 }) {
@@ -204,6 +208,11 @@ export function MapScreen({
         <button type="button" className="btn-ghost btn-block" onClick={onParent} style={{ marginTop: "0.6rem" }}>
           給爸爸媽媽看
         </button>
+        {showInstall ? (
+          <button type="button" className="btn-ghost btn-block" onClick={onInstall} style={{ marginTop: "0.6rem" }}>
+            安裝到手機
+          </button>
+        ) : null}
       </article>
 
       <article className="sticker settings-card" style={{ padding: "0.9rem" }}>

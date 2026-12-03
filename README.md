@@ -47,3 +47,11 @@ npm run test:e2e
 角色對話框預留 `audio`。有檔案才會播，旁白、小考、工坊和按鈕都不配音。靜音開關會記在進度裡。
 
 角色圖來自泡麵家親子股海的 `public/characters`，名字與身份不改。名字用霞鶩文楷的網頁子集，授權見 `src/assets/LXGWWenKai-OFL.txt`。
+
+主畫面圖示用已經裝好的 Playwright Chromium 畫出來，不另外裝套件：
+
+```bash
+node scripts/make-icons.mjs
+```
+
+會把泡麵放在 `#f6d2ae` 的圓角底上，寫到 `public/icons/`。maskable 那張把主角縮到 62% 的安全區。

@@ -240,6 +240,42 @@ test("parents can read eight lessons and eight questions", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "AI 小學堂" })).toBeVisible();
 });
 
+test("the school reloads offline after the service worker is ready", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const remote: string[] = [];
+  page.on("request", (request) => {
+    try {
+      const host = new URL(request.url()).hostname;
+      if (host !== "127.0.0.1" && host !== "localhost") remote.push(request.url());
+    } catch {
+      remote.push(request.url());
+    }
+  });
+  await page.goto("./");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  const manifest = (await page.evaluate(async () => {
+    const response = await fetch(new URL("manifest.webmanifest", document.baseURI).href);
+    return response.json();
+  })) as { icons: Array<{ src: string }> };
+  expect(manifest.icons).toHaveLength(3);
+  for (const icon of manifest.icons) {
+    const response = await page.request.get(new URL(icon.src, page.url()).href);
+    expect(response.status()).toBe(200);
+  }
+  await page.context().setOffline(true);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: /泡麵家/ })).toBeVisible();
+  await expect
+    .poll(() =>
+      page.locator(".cover-grid img").first().evaluate((img) => {
+        const image = img as HTMLImageElement;
+        return image.complete && image.naturalWidth > 0;
+      }),
+    )
+    .toBe(true);
+  expect(remote).toEqual([]);
+});
+
 test("reduced motion shows a still sparkle instead of burst pieces", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.emulateMedia({ reducedMotion: "reduce" });

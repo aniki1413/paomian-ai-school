@@ -19,6 +19,12 @@ import { offerSponsor, type SponsorAd } from "./game/sponsor";
 import { quizPoints, starsForQuiz, starsForWorkshop, workshopPoints } from "./game/stars";
 import type { LessonId, LevelId, SaveV1, WorkshopId } from "./game/types";
 
+type InstallPrompt = Event & { prompt: () => Promise<void> };
+
+function iosDevice() {
+  return typeof navigator !== "undefined" && /iPad|iPhone|iPod/.test(navigator.userAgent);
+}
+
 type Screen =
   | { name: "title" }
   | { name: "map" }
@@ -35,9 +41,19 @@ export function App() {
   const [ad, setAd] = useState<SponsorAd | null>(null);
   const [freshIds, setFreshIds] = useState<LevelId[]>([]);
   const [chapterTwoBanner, setChapterTwoBanner] = useState(false);
+  const [installEvent, setInstallEvent] = useState<InstallPrompt | null>(null);
 
   useEffect(() => {
     setSave(loadSave());
+  }, []);
+
+  useEffect(() => {
+    const onPrompt = (event: Event) => {
+      event.preventDefault();
+      setInstallEvent(event as InstallPrompt);
+    };
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
   }, []);
 
   if (!save) return <main className="page" />;
@@ -126,6 +142,8 @@ export function App() {
           }}
           onShelf={() => leaveMap({ name: "shelf" })}
           onParent={() => leaveMap({ name: "parent" })}
+          showInstall={Boolean(installEvent) && !iosDevice()}
+          onInstall={() => void installEvent?.prompt()}
           freshIds={freshIds}
           chapterTwoBanner={chapterTwoBanner}
         />

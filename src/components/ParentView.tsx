@@ -64,6 +64,9 @@ export function ParentView({ save, onBack }: { save: SaveV1; onBack: () => void 
         列印這一頁
       </button>
       <p className="muted" style={{ margin: 0, fontWeight: 800 }}>
+        iPhone：按分享鍵，選「加入主畫面」。
+      </p>
+      <p className="muted" style={{ margin: 0, fontWeight: 800 }}>
         版權 2026 泡麵勲
       </p>
     </section>
