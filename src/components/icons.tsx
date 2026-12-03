@@ -1,18 +1,43 @@
 import { starClassName } from "../game/feedback";
 
-export function StarIcon({ filled, large = false }: { filled: boolean; large?: boolean }) {
+export function StarIcon({
+  filled,
+  large = false,
+  pop = false,
+  delay = 0,
+}: {
+  filled: boolean;
+  large?: boolean;
+  pop?: boolean;
+  delay?: number;
+}) {
   return (
-    <svg viewBox="0 0 24 24" className={starClassName(filled, large)} aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      className={[starClassName(filled, large), pop ? "pop" : ""].filter(Boolean).join(" ")}
+      style={pop ? { animationDelay: `${delay}ms` } : undefined}
+      aria-hidden="true"
+    >
       <path d="M12 2.6l2.7 5.6 6.2.9-4.5 4.3 1.1 6.1L12 16.8 6.5 19.5l1.1-6.1L3.1 9.1l6.2-.9L12 2.6z" />
     </svg>
   );
 }
 
-export function Stars({ count, of = 3, large = false }: { count: number; of?: number; large?: boolean }) {
+export function Stars({
+  count,
+  of = 3,
+  large = false,
+  pop = false,
+}: {
+  count: number;
+  of?: number;
+  large?: boolean;
+  pop?: boolean;
+}) {
   return (
     <span className="stars" aria-label={`${count} 顆星`}>
       {Array.from({ length: of }, (_, index) => (
-        <StarIcon key={index} filled={index < count} large={large} />
+        <StarIcon key={index} filled={index < count} large={large} pop={pop && index < count} delay={index * 260} />
       ))}
     </span>
   );

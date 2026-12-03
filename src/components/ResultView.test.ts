@@ -32,9 +32,19 @@ describe("result star marks", () => {
 
   it("fills exactly the stars that were earned", () => {
     for (const stars of [1, 2, 3] as const) {
-      const filled = htmlFor(stars).match(/class="star lg filled"/g) ?? [];
+      const filled = htmlFor(stars).match(/class="star lg filled pop"/g) ?? [];
       expect(filled).toHaveLength(stars);
+      const empty = htmlFor(stars).match(/class="star lg"/g) ?? [];
+      expect(empty).toHaveLength(3 - stars);
     }
+  });
+
+  it("pops three earned stars in order", () => {
+    const html = htmlFor(3);
+    const pops = html.match(/class="star lg filled pop"/g) ?? [];
+    expect(pops).toHaveLength(3);
+    const delays = [...html.matchAll(/animation-delay:([^;" ]+)/g)].map((match) => match[1]);
+    expect(delays).toEqual(["0ms", "260ms", "520ms"]);
   });
 
   it("offers the animation replay before a quiz-only retry", () => {

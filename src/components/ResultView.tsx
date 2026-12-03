@@ -1,6 +1,13 @@
+import { useEffect, useState } from "react";
+import { burstCount } from "../game/burst";
 import { levelById } from "../game/content";
 import { lowerThanBestNote, resultCopy } from "../game/feedback";
+import type { SfxName } from "../game/sfx";
+import { buzz, playSfx } from "../lib/audio";
+import { Burst } from "./Burst";
 import { Stars } from "./icons";
+
+const STAR_CUE: SfxName[] = ["star1", "star2", "star3"];
 
 export function ResultView({
   id,
@@ -17,6 +24,8 @@ export function ResultView({
   onQuizOnly,
   onNext,
   onShelf,
+  muted = false,
+  haptics = true,
 }: {
   id: string;
   stars: 1 | 2 | 3;
@@ -32,17 +41,43 @@ export function ResultView({
   onQuizOnly?: () => void;
   onNext: () => void;
   onShelf: () => void;
+  muted?: boolean;
+  haptics?: boolean;
 }) {
   const level = levelById(id);
   const copy = resultCopy({ stars, boss: level?.boss });
   const kept = lowerThanBestNote(stars, bestStars);
+  const [burst, setBurst] = useState(0);
+
+  useEffect(() => {
+    const timers: number[] = [];
+    for (let index = 0; index < stars; index += 1) {
+      const cue = STAR_CUE[index];
+      timers.push(window.setTimeout(() => playSfx(cue, { muted }), index * 260));
+    }
+    if (stars >= 2) {
+      timers.push(
+        window.setTimeout(() => {
+          playSfx("clear", { muted });
+          buzz("clear", haptics);
+          setBurst(burstCount({ kind: "clear", stars }));
+        }, stars * 260),
+      );
+    }
+    return () => {
+      for (const timer of timers) window.clearTimeout(timer);
+    };
+  }, [stars, muted, haptics]);
 
   return (
     <section className="page stack" style={{ minHeight: "100dvh", justifyContent: "center" }}>
       <p className="kicker">{level?.boss ? "章節考" : "這一關"}</p>
       <h1 style={{ margin: 0, fontSize: "2rem" }}>{copy.headline}</h1>
       <p style={{ margin: 0, fontWeight: 800 }}>{level?.title}</p>
-      <Stars count={stars} large />
+      <div className="result-stars">
+        <Stars count={stars} large pop />
+        {burst > 0 ? <Burst count={burst} /> : null}
+      </div>
       <p style={{ margin: 0, fontWeight: 800, lineHeight: 1.5 }}>{copy.detail}</p>
       {kept ? <p style={{ margin: 0, fontWeight: 800, lineHeight: 1.5 }}>{kept}</p> : null}
       {typeof correct === "number" && typeof total === "number" ? (

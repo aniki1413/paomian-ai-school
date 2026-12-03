@@ -1,5 +1,6 @@
 import { copyFileSync, mkdirSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { QUIZZES } from "../src/game/quizzes";
 
 const SHOT_DIR = "e2e/artifacts";
 
@@ -95,4 +96,44 @@ test("answering builds an audio context only while sound is on", async ({ page }
   await page.locator(".choice").first().click();
   const quiet = await page.evaluate(() => (window as Window & { __audioContexts?: number }).__audioContexts ?? 0);
   expect(quiet).toBe(0);
+});
+
+async function answerShown(page: Page, right: boolean) {
+  const prompt = (await page.locator("h2").innerText()).trim();
+  const question = QUIZZES.a1.find((item) => item.prompt === prompt);
+  const choice = question?.choices.find((item) => Boolean(item.correct) === right);
+  if (!choice) throw new Error(prompt);
+  await page.getByRole("button", { name: choice.label, exact: true }).click();
+}
+
+async function openA1Quiz(page: Page) {
+  await openMap(page);
+  await page.getByRole("button", { name: "它是工具，不是新朋友", exact: true }).click();
+  await finishScene(page);
+}
+
+test("three-star result pops in the middle and settles at the end", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openA1Quiz(page);
+  const total = QUIZZES.a1.length;
+  for (let index = 0; index < total; index += 1) {
+    await answerShown(page, true);
+    await page.getByRole("button", { name: index === total - 1 ? "看結果" : "下一題" }).click();
+  }
+  await expect(page.locator(".star.lg.filled.pop")).toHaveCount(3);
+  await page.waitForTimeout(280);
+  await shot(page, "result-3-mid-360", false);
+  await page.waitForTimeout(2200);
+  await expect(page.locator(".burst-piece")).toHaveCount(0);
+  await shot(page, "result-3-end-360", false);
+});
+
+test("reduced motion shows a still sparkle instead of burst pieces", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openA1Quiz(page);
+  await answerShown(page, true);
+  await expect(page.locator(".burst-piece")).toHaveCount(0);
+  await expect(page.locator(".quiz-verdict-title")).toContainText("✨");
+  await shot(page, "quiz-right-reduced-360");
 });

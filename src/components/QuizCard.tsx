@@ -1,9 +1,12 @@
 import { useRef, useState } from "react";
 import { arrangeQuiz } from "../game/arrange";
+import { burstCount } from "../game/burst";
 import { answerVerdict, choiceFeedbackClass } from "../game/feedback";
 import type { Question } from "../game/quizzes";
 import { buzz, playSfx } from "../lib/audio";
+import { usePrefersReducedMotion } from "../lib/motion";
 import { BackIcon } from "./icons";
+import { Burst } from "./Burst";
 
 type Mark = "hit" | "miss" | "todo";
 
@@ -31,6 +34,7 @@ export function QuizCard({
   const [picked, setPicked] = useState<string | null>(null);
   const [marks, setMarks] = useState<Mark[]>(() => arranged.map(() => "todo"));
   const correctRef = useRef(0);
+  const reduced = usePrefersReducedMotion();
   const question = arranged[index];
   const last = index >= arranged.length - 1;
   const pickedChoice = question.choices.find((choice) => choice.id === picked);
@@ -110,17 +114,21 @@ export function QuizCard({
         })}
       </div>
       {verdict ? (
-        <p
-          className={`quiz-verdict ${pickedChoice?.correct ? "good" : "bad"}`}
-          role="status"
-          aria-label={verdict.spoken}
-        >
-          <span className="quiz-verdict-title">
-            <span aria-hidden="true">{verdict.mark} </span>
-            {verdict.headline}
-          </span>
-          {verdict.detail ? <span className="quiz-verdict-sub">{verdict.detail}</span> : null}
-        </p>
+        <div className="verdict-wrap">
+          {pickedChoice?.correct ? <Burst count={burstCount({ kind: "right" })} /> : null}
+          <p
+            className={`quiz-verdict ${pickedChoice?.correct ? "good" : "bad"}`}
+            role="status"
+            aria-label={verdict.spoken}
+          >
+            <span className="quiz-verdict-title">
+              <span aria-hidden="true">{verdict.mark} </span>
+              {verdict.headline}
+              {pickedChoice?.correct && reduced ? <span aria-hidden="true"> ✨</span> : null}
+            </span>
+            {verdict.detail ? <span className="quiz-verdict-sub">{verdict.detail}</span> : null}
+          </p>
+        </div>
       ) : null}
       {picked ? (
         <div className="sticker" style={{ padding: "0.8rem 0.9rem" }}>

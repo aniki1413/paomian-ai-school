@@ -171,6 +171,57 @@ button:not(:disabled),
   cursor: default;
 }
 
+.verdict-wrap,
+.result-stars {
+  position: relative;
+  overflow: visible;
+}
+
+.burst {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.burst-piece {
+  position: absolute;
+  left: 30%;
+  top: 0;
+  pointer-events: none;
+  font-size: 1.35rem;
+  animation: burst-fly 900ms ease-out forwards;
+}
+
+@keyframes burst-fly {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1);
+  }
+}
+
+@keyframes star-pop {
+  from {
+    transform: scale(0) rotate(-40deg);
+  }
+  to {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.star.pop {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: star-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
 .quiz-verdict {
   display: flex;
   flex-direction: column;
@@ -764,6 +815,11 @@ button:not(:disabled),
   .narrator-bubble,
   .glow-box {
     filter: drop-shadow(0 0 6px #f2b84b);
+  }
+
+  .star.pop,
+  .burst-piece {
+    animation: none;
   }
 }
 

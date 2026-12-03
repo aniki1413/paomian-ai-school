@@ -204,6 +204,8 @@ export function App() {
           }
           onNext={() => goNext(screen.id)}
           onShelf={() => setScreen({ name: "shelf" })}
+          muted={save.muted}
+          haptics={save.haptics !== false}
         />
       ) : null}
 
