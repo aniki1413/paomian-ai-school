@@ -450,6 +450,25 @@ button:not(:disabled),
   text-align: left;
 }
 
+.badge-details summary {
+  min-height: 2.75rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.badge-list {
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+  font-weight: 800;
+  line-height: 1.55;
+}
+
+.badge-off {
+  color: var(--color-muted);
+}
+
 .chapter-banner {
   margin: 0 0 0.45rem;
   padding: 0.45rem 0.7rem;

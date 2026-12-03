@@ -7,6 +7,7 @@ import { ScenePlayer } from "./components/ScenePlayer";
 import { SponsorGate } from "./components/SponsorGate";
 import { TitleScreen } from "./components/TitleScreen";
 import { Workshop } from "./components/Workshop";
+import { newBadges } from "./game/badges";
 import { canFinishWorkshop, publishDraft, type ChatStats } from "./game/bot";
 import { levelById, nextLevelId } from "./game/content";
 import { episodeById } from "./game/episodes";
@@ -23,7 +24,7 @@ type Screen =
   | { name: "lesson"; id: string; attempt: number }
   | { name: "quiz"; id: LessonId; attempt: number }
   | { name: "workshop"; id: string; attempt: number }
-  | { name: "result"; id: string; stars: 1 | 2 | 3; correct?: number; total?: number; points?: number; bestPoints?: number; attempt: number }
+  | { name: "result"; id: string; stars: 1 | 2 | 3; correct?: number; total?: number; points?: number; bestPoints?: number; attempt: number; badges: string[] }
   | { name: "shelf" };
 
 export function App() {
@@ -167,6 +168,7 @@ export function App() {
               points,
               bestPoints: next.levels[quizId]?.points ?? points,
               attempt: screen.attempt,
+              badges: newBadges(save, next),
             });
           }}
         />
@@ -203,6 +205,7 @@ export function App() {
               points,
               bestPoints: next.levels[workshopLevel.id]?.points ?? points,
               attempt: screen.attempt,
+              badges: newBadges(save, next),
             });
           }}
         />
@@ -236,6 +239,7 @@ export function App() {
           haptics={save.haptics !== false}
           attempt={screen.attempt}
           buddyId={save.buddy}
+          badges={screen.badges}
         />
       ) : null}
 

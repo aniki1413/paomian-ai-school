@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BADGES, earnedBadges } from "../game/badges";
 import { BUDDIES, CHAPTERS, MAX_STARS, characterSrc, levelsIn } from "../game/content";
 import { MAP_BEST_STAR_NOTE } from "../game/feedback";
 import { nextLevelToPlay } from "../game/progress";
@@ -36,6 +37,7 @@ export function MapScreen({
   const canVibrate = hapticsSupported();
   const hapticsOn = save.haptics !== false;
   const nextId = nextLevelToPlay(save);
+  const earned = earnedBadges(save);
   const reduced = usePrefersReducedMotion();
 
   useEffect(() => {
@@ -76,11 +78,27 @@ export function MapScreen({
           </p>
           <p style={{ margin: 0, fontWeight: 800 }}>{buddy.line}</p>
         </div>
-        <p style={{ margin: 0, fontWeight: 900, textAlign: "right" }}>
-          星星 {sumStars(save)}/{MAX_STARS}
-          <br />
-          總分 {sumPoints(save)}
-        </p>
+        <div style={{ textAlign: "right" }}>
+          <p style={{ margin: 0, fontWeight: 900 }}>
+            星星 {sumStars(save)}/{MAX_STARS}
+            <br />
+            總分 {sumPoints(save)}
+          </p>
+          <details className="badge-details">
+            <summary>徽章 {earned.length}/8</summary>
+            <ul className="badge-list">
+              {BADGES.map((badge) => {
+                const on = earned.includes(badge.id);
+                return (
+                  <li key={badge.id} className={on ? "badge-on" : "badge-off"}>
+                    {badge.emoji} {badge.name}
+                    {on ? "" : `　${badge.rule}`}
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
+        </div>
       </div>
       <p className="muted" style={{ margin: 0, fontWeight: 800, lineHeight: 1.45 }}>
         {MAP_BEST_STAR_NOTE}

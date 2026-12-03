@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { badgeById } from "../game/badges";
 import { burstCount } from "../game/burst";
 import { resultDetail } from "../game/cheer";
 import { buddyById, characterSrc, levelById } from "../game/content";
@@ -30,6 +31,7 @@ export function ResultView({
   haptics = true,
   attempt = 0,
   buddyId = "dad",
+  badges = [],
 }: {
   id: string;
   stars: 1 | 2 | 3;
@@ -49,6 +51,7 @@ export function ResultView({
   haptics?: boolean;
   attempt?: number;
   buddyId?: BuddyId;
+  badges?: string[];
 }) {
   const level = levelById(id);
   const copy = resultCopy({ stars, boss: level?.boss });
@@ -56,12 +59,17 @@ export function ResultView({
   const buddy = buddyById(buddyId);
   const kept = lowerThanBestNote(stars, bestStars);
   const [burst, setBurst] = useState(0);
+  const [badgeBurst, setBadgeBurst] = useState(false);
 
   useEffect(() => {
     const timers: number[] = [];
     for (let index = 0; index < stars; index += 1) {
       const cue = STAR_CUE[index];
-      timers.push(window.setTimeout(() => playSfx(cue, { muted }), index * 260));
+      timers.push(
+        window.setTimeout(() => {
+          playSfx(cue, { muted });
+        }, index * 260),
+      );
     }
     if (stars >= 2) {
       timers.push(
@@ -72,10 +80,19 @@ export function ResultView({
         }, stars * 260),
       );
     }
+    if (badges.length > 0) {
+      timers.push(
+        window.setTimeout(() => {
+          playSfx("badge", { muted });
+          buzz("badge", haptics);
+          setBadgeBurst(true);
+        }, stars * 260 + (stars >= 2 ? 200 : 0)),
+      );
+    }
     return () => {
       for (const timer of timers) window.clearTimeout(timer);
     };
-  }, [stars, muted, haptics]);
+  }, [stars, muted, haptics, badges]);
 
   return (
     <section className="page stack" style={{ minHeight: "100dvh", justifyContent: "center" }}>
@@ -89,7 +106,17 @@ export function ResultView({
       <div className="result-stars">
         <Stars count={stars} large pop />
         {burst > 0 ? <Burst count={burst} /> : null}
+        {badgeBurst ? <Burst count={10} /> : null}
       </div>
+      {badges.map((id) => {
+        const badge = badgeById(id);
+        if (!badge) return null;
+        return (
+          <p key={id} className="badge-new" style={{ margin: 0, fontWeight: 900 }}>
+            新徽章：{badge.emoji} {badge.name}
+          </p>
+        );
+      })}
       <p style={{ margin: 0, fontWeight: 800, lineHeight: 1.5 }}>{detail}</p>
       {kept ? <p style={{ margin: 0, fontWeight: 800, lineHeight: 1.5 }}>{kept}</p> : null}
       {typeof correct === "number" && typeof total === "number" ? (

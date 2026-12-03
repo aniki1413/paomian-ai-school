@@ -146,13 +146,18 @@ test("clearing the first lesson marks the next one", async ({ page }) => {
     await answerShown(page, true);
     await page.getByRole("button", { name: index === total - 1 ? "看結果" : "下一題" }).click();
   }
+  await expect(page.getByText("新徽章：🐣 第一步")).toBeVisible();
   await page.getByRole("button", { name: "回到地圖" }).click();
   const next = page.locator(".choice.next");
   await expect(next).toHaveAttribute("data-level", "a2");
   await expect(next).toHaveClass(/fresh/);
   await expect(next).toContainText("下一關");
   await expect(next).toContainText("NEW");
+  await page.locator(".badge-details summary").click();
+  await expect(page.getByText("任一關有星")).toBeVisible();
+  await expect(page.locator(".badge-off").first()).toBeVisible();
   await shot(page, "map-next-360");
+  await shot(page, "badges-360");
 });
 
 test("a buddy cheers in their own words", async ({ page }) => {
