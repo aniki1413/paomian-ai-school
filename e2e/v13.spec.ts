@@ -276,6 +276,16 @@ test("the school reloads offline after the service worker is ready", async ({ pa
   expect(remote).toEqual([]);
 });
 
+test("a cover card speaks and the boot line is in the html", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const source = await (await page.request.get("./")).text();
+  expect(source).toContain("載入中");
+  await page.goto("./");
+  await page.getByRole("button", { name: "泡麵", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("做決定前，先觀察。");
+  await shot(page, "cover-bubble-360");
+});
+
 test("reduced motion shows a still sparkle instead of burst pieces", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.emulateMedia({ reducedMotion: "reduce" });
