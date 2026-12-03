@@ -10,7 +10,9 @@ function cacheStrategy(url, base) {
   if (target.searchParams.has("adtest")) return "skip";
   if (target.origin !== root.origin) return "skip";
   const path = target.pathname;
-  if (path.includes("/assets/") || path.includes("/characters/") || path.includes("/icons/")) return "cache-first";
+  if (path.includes("/assets/") || path.includes("/characters/") || path.includes("/icons/") || path.endsWith("/manifest.webmanifest")) {
+    return "cache-first";
+  }
   const dir = root.pathname.endsWith("/") ? root.pathname : `${root.pathname}/`;
   if (path === dir || path === `${dir}index.html`) return "network-first";
   return "skip";

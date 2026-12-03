@@ -586,6 +586,49 @@ test("the longest explanation keeps the next button on a wide screen", async ({ 
   await shot(page, "wide-quiz-next-1280", false);
 });
 
+test("enter after a mouse answer opens the next question", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openA1Quiz(page);
+  const first = (await page.locator("h2").innerText()).trim();
+  await answerShown(page, true);
+  await expect(page.locator(".quiz-dock")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("h2")).not.toHaveText(first);
+  await expect(page.locator(".quiz-verdict")).toHaveCount(0);
+  await shot(page, "quiz-enter-next-360");
+});
+
+async function collectA8Cheers(page: Page, right: boolean) {
+  const lines: string[] = [];
+  const total = QUIZZES.a8.length;
+  for (let index = 0; index < total; index += 1) {
+    const prompt = (await page.locator("h2").innerText()).trim();
+    const choice = QUIZZES.a8.find((item) => item.prompt === prompt)?.choices.find((item) => Boolean(item.correct) === right);
+    if (!choice) throw new Error(prompt);
+    await page.getByRole("button", { name: choice.label, exact: true }).click();
+    lines.push((await page.locator(".quiz-cheer").innerText()).trim());
+    await page.getByRole("button", { name: index === total - 1 ? "看結果" : "下一題" }).click();
+  }
+  return lines;
+}
+
+test("chapter exam cheers are all different when every answer matches", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const early = Object.fromEntries(["a1", "a2", "a3", "a4", "a5", "a6", "a7"].map((id) => [id, { stars: 1, points: 1 }]));
+  await openSeededMap(page, early);
+  await page.getByRole("button", { name: "全家的 AI 約定", exact: true }).click();
+  await finishScene(page);
+  const correct = await collectA8Cheers(page, true);
+  expect(new Set(correct).size).toBe(7);
+  await shot(page, "a8-cheer-right-360");
+  await page.getByRole("button", { name: "回到地圖" }).click();
+  await page.getByRole("button", { name: "全家的 AI 約定", exact: true }).click();
+  await finishScene(page);
+  const wrong = await collectA8Cheers(page, false);
+  expect(new Set(wrong).size).toBe(7);
+  await shot(page, "a8-cheer-wrong-360");
+});
+
 test("reduced motion shows a still sparkle instead of burst pieces", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.emulateMedia({ reducedMotion: "reduce" });

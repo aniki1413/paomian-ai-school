@@ -19,6 +19,7 @@ describe("service worker cache strategy", () => {
     ["https://school.example/paomian-ai-school/assets/index-abc.js", "cache-first"],
     ["https://school.example/paomian-ai-school/characters/dad.png", "cache-first"],
     ["https://school.example/paomian-ai-school/icons/icon-192.png", "cache-first"],
+    ["https://school.example/paomian-ai-school/manifest.webmanifest", "cache-first"],
     ["https://school.example/paomian-ai-school/?adtest=1", "skip"],
     ["https://school.example/paomian-ai-school/assets/app.js?adtest=1", "skip"],
     ["https://cdn.example/characters/dad.png", "skip"],

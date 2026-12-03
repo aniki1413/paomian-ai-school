@@ -13,24 +13,22 @@ import type { BuddyId } from "./types";
 const BUDDIES: BuddyId[] = ["dad", "mom", "lizhang", "ligan", "ohru", "idee", "goose"];
 
 describe("cheer lines", () => {
-  it("gives every buddy two right lines and two wrong lines", () => {
+  it("gives every buddy four right lines and four wrong lines, keeping the first two", () => {
     for (const buddy of BUDDIES) {
-      expect(BUDDY_CHEER[buddy].right).toHaveLength(2);
-      expect(BUDDY_CHEER[buddy].wrong).toHaveLength(2);
+      expect(BUDDY_CHEER[buddy].right).toHaveLength(4);
+      expect(BUDDY_CHEER[buddy].wrong).toHaveLength(4);
       expect(cheerFor({ kind: "right", buddy, questionIndex: 0, attempt: 0 })).toBe(BUDDY_CHEER[buddy].right[0]);
       expect(cheerFor({ kind: "right", buddy, questionIndex: 2, attempt: 0 })).toBe(BUDDY_CHEER[buddy].right[1]);
       expect(cheerFor({ kind: "wrong", buddy, questionIndex: 2, attempt: 4 })).toBe(BUDDY_CHEER[buddy].wrong[1]);
     }
   });
 
-  it("keeps every prompt in one seven-question stretch different from the next, and a four-question quiz unique", () => {
+  it("keeps all seven prompts in a chapter exam different from each other", () => {
     for (const buddy of BUDDIES) {
       for (const kind of ["right", "wrong"] as const) {
-        for (const attempt of [0, 1, 3]) {
+        for (let attempt = 0; attempt <= 5; attempt += 1) {
           const lines = Array.from({ length: 7 }, (_, questionIndex) => cheerFor({ kind, buddy, questionIndex, attempt }));
-          for (let index = 0; index < lines.length - 1; index += 1) expect(lines[index]).not.toBe(lines[index + 1]);
-          expect(new Set(lines.slice(0, 4)).size).toBe(4);
-          expect(lines[0]).not.toBe(lines[2]);
+          expect(new Set(lines).size).toBe(7);
         }
       }
     }

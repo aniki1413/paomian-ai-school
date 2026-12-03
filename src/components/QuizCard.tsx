@@ -43,6 +43,7 @@ export function QuizCard({
   const [marks, setMarks] = useState<Mark[]>(() => arranged.map(() => "todo"));
   const [streak, setStreak] = useState(0);
   const correctRef = useRef(0);
+  const dockRef = useRef<HTMLButtonElement>(null);
   const reduced = usePrefersReducedMotion();
   const heading = useFocusHeading();
   const question = arranged[index];
@@ -75,6 +76,11 @@ export function QuizCard({
     if (right) correctRef.current += 1;
     setMarks((current) => current.map((mark, markIndex) => (markIndex === index ? (right ? "hit" : "miss") : mark)));
   }
+
+  useEffect(() => {
+    if (!picked) return;
+    dockRef.current?.focus();
+  }, [picked]);
 
   function next() {
     if (!picked) return;
@@ -186,7 +192,7 @@ export function QuizCard({
       ) : null}
       <p className="key-hint">鍵盤：1–4 選答案，Enter 下一題</p>
       </div>
-      <button type="button" className="btn-main btn-block quiz-dock" disabled={!picked} onClick={next}>
+      <button ref={dockRef} type="button" className="btn-main btn-block quiz-dock" disabled={!picked} onClick={next}>
         {last ? "看結果" : "下一題"}
       </button>
     </section>
