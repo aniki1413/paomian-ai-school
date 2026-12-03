@@ -1,7 +1,13 @@
 /** 正式寫法。喵～用全形波浪 U+FF5E，與 examples.ts 的「喵～你好呀！」相同。 */
 export const CATCHPHRASES = { ohru: "喵～", idee: "咕嚕", goose: "矮鵝！" } as const;
 
-/** 以後配音：語助詞單獨合成，音量 -6 dB（相對本句 50%），再接到本句後面。本輪不實作音檔。 */
+/**
+ * 以後配音（本輪只留規格，不實作）：
+ * 本句與語助詞要分開合成（兩個音檔或兩段 WebAudio）。
+ * 語助詞音量是本句的 50%，也就是增益 -6 dB（CATCHPHRASE_VOICE_GAIN_DB）。
+ * 先播本句，再接語助詞，中間最多留 80–120ms。
+ * 不要填 beat.audio，不要做語音合成，不要下載音檔。
+ */
 export const CATCHPHRASE_VOICE_GAIN_DB = -6;
 
 const SPEAKERS = ["ohru", "idee", "goose"] as const;

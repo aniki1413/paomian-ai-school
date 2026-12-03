@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATCHPHRASES, hasCatchphrase, withCatchphrase } from "./catchphrase";
+import { CATCHPHRASE_VOICE_GAIN_DB, CATCHPHRASES, hasCatchphrase, withCatchphrase } from "./catchphrase";
 import { BUDDY_CHEER, CORRECT_LINES, WRONG_LINES, cheerFor } from "./cheer";
 import { BUDDIES } from "./content";
 import { EPISODES } from "./episodes";
@@ -36,6 +36,17 @@ describe("withCatchphrase", () => {
     expect(withCatchphrase("goose", "永遠給我蛋糕！矮鵝!")).toBe("永遠給我蛋糕！矮鵝!");
     expect(hasCatchphrase("ohru", "喵~")).toBe(true);
     expect(hasCatchphrase("dad", "做決定前，先觀察。喵～")).toBe(false);
+  });
+});
+
+describe("catchphrase voice spec", () => {
+  it("keeps the later mix at half volume and does not ship audio yet", () => {
+    expect(CATCHPHRASE_VOICE_GAIN_DB).toBe(-6);
+    for (const episode of EPISODES) {
+      for (const beat of episode.beats) {
+        if (beat.speaker === "ohru" || beat.speaker === "idee" || beat.speaker === "goose") expect(beat.audio).toBe("");
+      }
+    }
   });
 });
 
