@@ -1,0 +1,70 @@
+import type { BuddyId } from "./types";
+
+export const CORRECT_LINES = [
+  "對！你有認真看動畫。",
+  "漂亮，這題難不倒你！",
+  "答對囉，再來一題！",
+  "好眼力！",
+  "沒錯，就是這樣。",
+  "太棒了，I-Goose 都要揮翅膀了。",
+  "答得好，OHRU 睜開一隻眼稱讚你。",
+  "你記得很牢！",
+];
+
+export const WRONG_LINES = [
+  "沒關係，看完解答就會了。",
+  "差一點點，下一題再來。",
+  "錯一題很正常，大家都這樣。",
+  "先看看解答，記起來就賺到了。",
+  "別擔心，I-DEE 也常常記錯。",
+  "這題有點難，我們一起看看。",
+  "沒事，下次就會了。",
+  "慢慢來，不急。",
+];
+
+export const BUDDY_CHEER: Record<BuddyId, { right: string; wrong: string }> = {
+  dad: { right: "做決定前先觀察，你剛剛就做到了。", wrong: "先觀察解答，再決定下一題。" },
+  mom: { right: "慢慢看，你看得很準。", wrong: "不急，慢慢看就懂了。" },
+  lizhang: { right: "重點整理好了，你全都抓到。", wrong: "我來幫你整理一下重點。" },
+  ligan: { right: "耶！我也想知道答案，你好厲害！", wrong: "這題我也好想知道，一起看解答吧！" },
+  ohru: { right: "本貓睜眼看到了，答得好。", wrong: "本貓閉一隻眼，再看一次。" },
+  idee: { right: "圓圓的重點，你吞進肚子裡了。", wrong: "把重點再吞一次，圓圓的。" },
+  goose: { right: "揮翅膀！答對了！", wrong: "翅膀軟軟的，再試一次！" },
+};
+
+const RESULT_LINES: Record<1 | 2 | 3, string[]> = {
+  3: ["三顆星。這一關的要求都完成了。", "全對！今晚可以教爸爸媽媽。", "滿分！這一關的重點你都記住了。"],
+  2: ["兩顆星。可以往下，也可以再練一次。", "差一點就滿分，錯的那題再看一次解答。", "很穩！再練一次就能拿滿。"],
+  1: ["想再看懂一點，可以重看動畫。", "再看一次動畫，答案會自己跳出來。", "下一次一定更好，重看動畫試試。"],
+};
+
+export const BOSS_RETRY_DETAIL = "章節考要兩顆星，下一章才會打開。";
+
+/** 偶數題用學伴的話，奇數題用通用輪替，絕不連兩題同一句。 */
+export function cheerFor(input: { kind: "right" | "wrong"; buddy: BuddyId; questionIndex: number; attempt: number }) {
+  if (input.questionIndex % 2 === 0) return BUDDY_CHEER[input.buddy][input.kind];
+  const lines = input.kind === "right" ? CORRECT_LINES : WRONG_LINES;
+  return lines[(input.attempt * 3 + input.questionIndex) % lines.length];
+}
+
+export function nextStreak(prev: number, right: boolean) {
+  return right ? prev + 1 : 0;
+}
+
+export function streakLabel(streak: number) {
+  if (streak < 3) return "";
+  return `連對 ${streak >= 9 ? "9+" : streak} 題 🔥`;
+}
+
+/** 第 0 次用原本的句子，之後才輪下一句。章節考沒過的文案不輪替。 */
+export function resultDetail(stars: 1 | 2 | 3, boss: boolean | undefined, attempt: number) {
+  if (boss && stars < 2) return BOSS_RETRY_DETAIL;
+  const lines = RESULT_LINES[stars];
+  const index = ((attempt % lines.length) + lines.length) % lines.length;
+  return lines[index];
+}
+
+export function cheerLines() {
+  const buddyLines = Object.values(BUDDY_CHEER).flatMap((line) => [line.right, line.wrong]);
+  return [...CORRECT_LINES, ...WRONG_LINES, ...buddyLines, ...Object.values(RESULT_LINES).flat()];
+}

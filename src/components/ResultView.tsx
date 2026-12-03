@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { burstCount } from "../game/burst";
-import { levelById } from "../game/content";
+import { resultDetail } from "../game/cheer";
+import { buddyById, characterSrc, levelById } from "../game/content";
 import { lowerThanBestNote, resultCopy } from "../game/feedback";
 import type { SfxName } from "../game/sfx";
+import type { BuddyId } from "../game/types";
 import { buzz, playSfx } from "../lib/audio";
 import { Burst } from "./Burst";
 import { Stars } from "./icons";
@@ -26,6 +28,8 @@ export function ResultView({
   onShelf,
   muted = false,
   haptics = true,
+  attempt = 0,
+  buddyId = "dad",
 }: {
   id: string;
   stars: 1 | 2 | 3;
@@ -43,9 +47,13 @@ export function ResultView({
   onShelf: () => void;
   muted?: boolean;
   haptics?: boolean;
+  attempt?: number;
+  buddyId?: BuddyId;
 }) {
   const level = levelById(id);
   const copy = resultCopy({ stars, boss: level?.boss });
+  const detail = resultDetail(stars, level?.boss, attempt);
+  const buddy = buddyById(buddyId);
   const kept = lowerThanBestNote(stars, bestStars);
   const [burst, setBurst] = useState(0);
 
@@ -72,13 +80,17 @@ export function ResultView({
   return (
     <section className="page stack" style={{ minHeight: "100dvh", justifyContent: "center" }}>
       <p className="kicker">{level?.boss ? "章節考" : "這一關"}</p>
+      <div className="result-buddy">
+        <img src={characterSrc(buddy.img)} alt="" />
+        <p style={{ margin: 0, fontWeight: 800 }}>{buddy.line}</p>
+      </div>
       <h1 style={{ margin: 0, fontSize: "2rem" }}>{copy.headline}</h1>
       <p style={{ margin: 0, fontWeight: 800 }}>{level?.title}</p>
       <div className="result-stars">
         <Stars count={stars} large pop />
         {burst > 0 ? <Burst count={burst} /> : null}
       </div>
-      <p style={{ margin: 0, fontWeight: 800, lineHeight: 1.5 }}>{copy.detail}</p>
+      <p style={{ margin: 0, fontWeight: 800, lineHeight: 1.5 }}>{detail}</p>
       {kept ? <p style={{ margin: 0, fontWeight: 800, lineHeight: 1.5 }}>{kept}</p> : null}
       {typeof correct === "number" && typeof total === "number" ? (
         <p style={{ margin: 0, fontWeight: 900 }}>答對 {correct} / {total}</p>

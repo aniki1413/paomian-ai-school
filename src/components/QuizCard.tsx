@@ -1,8 +1,10 @@
 import { useRef, useState } from "react";
 import { arrangeQuiz } from "../game/arrange";
 import { burstCount } from "../game/burst";
+import { cheerFor, nextStreak, streakLabel } from "../game/cheer";
 import { answerVerdict, choiceFeedbackClass } from "../game/feedback";
 import type { Question } from "../game/quizzes";
+import type { BuddyId } from "../game/types";
 import { buzz, playSfx } from "../lib/audio";
 import { usePrefersReducedMotion } from "../lib/motion";
 import { BackIcon } from "./icons";
@@ -17,6 +19,8 @@ export function QuizCard({
   questions,
   muted,
   haptics,
+  buddy,
+  attempt,
   onBack,
   onDone,
 }: {
@@ -26,6 +30,8 @@ export function QuizCard({
   questions: Question[];
   muted: boolean;
   haptics: boolean;
+  buddy: BuddyId;
+  attempt: number;
   onBack: () => void;
   onDone: (correct: number, total: number) => void;
 }) {
@@ -33,12 +39,22 @@ export function QuizCard({
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [marks, setMarks] = useState<Mark[]>(() => arranged.map(() => "todo"));
+  const [streak, setStreak] = useState(0);
   const correctRef = useRef(0);
   const reduced = usePrefersReducedMotion();
   const question = arranged[index];
   const last = index >= arranged.length - 1;
   const pickedChoice = question.choices.find((choice) => choice.id === picked);
   const verdict = picked ? answerVerdict(Boolean(pickedChoice?.correct)) : null;
+  const cheer = verdict
+    ? cheerFor({
+        kind: pickedChoice?.correct ? "right" : "wrong",
+        buddy,
+        questionIndex: index,
+        attempt,
+      })
+    : "";
+  const streakText = streakLabel(streak);
 
   function choose(id: string) {
     if (picked) return;
@@ -52,6 +68,7 @@ export function QuizCard({
       buzz("wrong", haptics);
     }
     setPicked(id);
+    setStreak((prev) => nextStreak(prev, right));
     if (right) correctRef.current += 1;
     setMarks((current) => current.map((mark, markIndex) => (markIndex === index ? (right ? "hit" : "miss") : mark)));
   }
@@ -128,6 +145,8 @@ export function QuizCard({
             </span>
             {verdict.detail ? <span className="quiz-verdict-sub">{verdict.detail}</span> : null}
           </p>
+          <p className="quiz-cheer">{cheer}</p>
+          {streakText ? <p className="streak-chip">{streakText}</p> : null}
         </div>
       ) : null}
       {picked ? (

@@ -128,6 +128,20 @@ test("three-star result pops in the middle and settles at the end", async ({ pag
   await shot(page, "result-3-end-360", false);
 });
 
+test("a buddy cheers in their own words", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openA1Quiz(page);
+  await answerShown(page, true);
+  await expect(page.locator(".quiz-cheer")).toHaveText("做決定前先觀察，你剛剛就做到了。");
+  await page.getByRole("button", { name: "回到地圖" }).click();
+  await page.getByRole("button", { name: "I-Goose", exact: true }).click();
+  await page.getByRole("button", { name: "它是工具，不是新朋友", exact: true }).click();
+  await finishScene(page);
+  await answerShown(page, true);
+  await expect(page.locator(".quiz-cheer")).toHaveText("揮翅膀！答對了！");
+  await shot(page, "quiz-cheer-goose-360");
+});
+
 test("reduced motion shows a still sparkle instead of burst pieces", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.emulateMedia({ reducedMotion: "reduce" });

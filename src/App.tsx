@@ -125,6 +125,8 @@ export function App() {
           questions={QUIZZES[quizId]}
           muted={save.muted}
           haptics={save.haptics !== false}
+          buddy={save.buddy}
+          attempt={screen.attempt}
           onBack={() => setScreen({ name: "map" })}
           onDone={(correct, total) => {
             const stars = starsForQuiz(correct, total);
@@ -206,6 +208,8 @@ export function App() {
           onShelf={() => setScreen({ name: "shelf" })}
           muted={save.muted}
           haptics={save.haptics !== false}
+          attempt={screen.attempt}
+          buddyId={save.buddy}
         />
       ) : null}
 
