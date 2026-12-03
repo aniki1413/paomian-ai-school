@@ -32,6 +32,14 @@ describe("badges come from the save", () => {
     expect(Object.values(full.levels).reduce((sum, level) => sum + level.stars, 0)).toBe(MAX_STARS);
   });
 
+  it("deleting every robot keeps the published badge", () => {
+    const published = withStars({ b5: 3 }, { works: [card] });
+    expect(earnedBadges(published)).toContain("published");
+    const deleted = withStars({ b5: 3 }, { works: [] });
+    expect(earnedBadges(deleted)).toContain("published");
+    expect(earnedBadges(withStars({}, { works: [] }))).not.toContain("published");
+  });
+
   it("returns only the badges that are new", () => {
     const before = emptySave();
     const after = withStars({ a1: 3 });

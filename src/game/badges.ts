@@ -9,7 +9,7 @@ export const BADGES = [
   { id: "all-lessons", emoji: "📚", name: "八堂課畢業", rule: "a1–a8 都有星" },
   { id: "boss", emoji: "🏅", name: "約定守護者", rule: "a8 ≥ 2 星" },
   { id: "maker", emoji: "🤖", name: "機器人工程師", rule: "b3 有星" },
-  { id: "published", emoji: "🎁", name: "發佈成功", rule: "作品至少 1 個" },
+  { id: "published", emoji: "🎁", name: "發佈成功", rule: "發佈過 1 個作品" },
   { id: "full", emoji: "👑", name: "全星通關", rule: "星星 = 全部滿星" },
 ] as const;
 
@@ -30,7 +30,7 @@ export function earnedBadges(save: SaveV1): BadgeId[] {
   if (LESSONS.every((id) => (save.levels[id]?.stars ?? 0) > 0)) earned.push("all-lessons");
   if ((save.levels.a8?.stars ?? 0) >= 2) earned.push("boss");
   if ((save.levels.b3?.stars ?? 0) > 0) earned.push("maker");
-  if (save.works.length >= 1) earned.push("published");
+  if (save.works.length >= 1 || (save.levels.b5?.stars ?? 0) > 0) earned.push("published");
   if (sumStars(save) === MAX_STARS) earned.push("full");
   return earned;
 }
