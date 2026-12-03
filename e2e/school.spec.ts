@@ -575,9 +575,7 @@ test("every speaking beat sways, and reduced motion leaves a glow", async ({ pag
         const name = await target.evaluate((el) => getComputedStyle(el).animationName);
         if (reduced) {
           expect(name).toBe("none");
-          if (speaker !== "narrator" && speaker !== "box") {
-            expect(await target.evaluate((el) => getComputedStyle(el).filter)).not.toBe("none");
-          }
+          expect(await target.evaluate((el) => getComputedStyle(el).filter)).not.toBe("none");
         } else {
           expect(name).not.toBe("none");
         }

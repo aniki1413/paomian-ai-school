@@ -760,7 +760,9 @@ button:not(:disabled),
     animation: none;
   }
 
-  .sway {
+  .sway,
+  .narrator-bubble,
+  .glow-box {
     filter: drop-shadow(0 0 6px #f2b84b);
   }
 }
