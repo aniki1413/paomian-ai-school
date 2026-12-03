@@ -4,6 +4,7 @@ import { sumStars } from "../game/save";
 import type { BuddyId, SaveV1 } from "../game/types";
 import { playSfx } from "../lib/audio";
 import { useFocusHeading } from "../lib/focus";
+import { Spoken } from "./Spoken";
 
 export function TitleScreen({ save, onStart }: { save: SaveV1; onStart: () => void }) {
   const stars = sumStars(save);
@@ -41,7 +42,7 @@ export function TitleScreen({ save, onStart }: { save: SaveV1; onStart: () => vo
           >
             {spoken === buddy.id ? (
               <span className="cover-bubble" role="status">
-                {line}
+                <Spoken who={buddy.id} text={line} />
               </span>
             ) : null}
             <img src={characterSrc(buddy.img)} alt="" />

@@ -9,6 +9,7 @@ import { hapticsSupported, playSfx } from "../lib/audio";
 import { useFocusHeading } from "../lib/focus";
 import { usePrefersReducedMotion } from "../lib/motion";
 import { BackIcon, LockIcon, Stars, VolumeIcon } from "./icons";
+import { Spoken } from "./Spoken";
 
 export function MapScreen({
   save,
@@ -91,7 +92,9 @@ export function MapScreen({
           <p className="name-script" style={{ margin: 0, fontSize: "2rem" }}>
             {buddy.name}
           </p>
-          <p style={{ margin: 0, fontWeight: 800 }}>{buddy.line}</p>
+          <p style={{ margin: 0, fontWeight: 800 }}>
+            <Spoken who={buddy.id} text={buddy.line} />
+          </p>
         </div>
         <div style={{ textAlign: "right" }}>
           <p style={{ margin: 0, fontWeight: 900 }}>

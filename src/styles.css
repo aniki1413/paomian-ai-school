@@ -1231,3 +1231,6 @@ button:not(:disabled),
   margin: 0;
 }
 
+.catch-tail {
+  white-space: nowrap;
+}

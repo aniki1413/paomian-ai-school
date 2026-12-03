@@ -189,3 +189,41 @@ test("an empty shelf shows the publish-again message", async ({ page }) => {
   await empty.getByRole("button", { name: "回到地圖" }).click();
   await expect(page.getByRole("heading", { name: "AI 小學堂" })).toBeVisible();
 });
+
+async function openLesson(page: Page, title: string) {
+  await page.getByRole("button", { name: title, exact: true }).click();
+  await page.getByRole("button", { name: "暫停" }).click();
+}
+
+async function expectTail(page: Page, sentence: string) {
+  await expect(page.getByText(sentence)).toBeVisible();
+  const tail = page.locator(".catch-tail");
+  await expect(tail).toHaveText(/喵～$/);
+  const rects = await tail.evaluate((el) => el.getClientRects().length);
+  expect(rects).toBe(1);
+}
+
+test("a catchphrase never wraps at 360", async ({ page }) => {
+  const errors = watchConsole(page);
+  await page.setViewportSize({ width: 360, height: 800 });
+  const ids = ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"];
+  const levels = Object.fromEntries(ids.slice(0, ids.indexOf("a6")).map((id) => [id, { stars: 1, points: 1 }]));
+  await page.addInitScript((payload) => {
+    localStorage.setItem("paomian-ai-school-v1", JSON.stringify(payload));
+    localStorage.setItem(
+      "paomian-ai-sponsor-v1",
+      JSON.stringify({ lastShownAt: Date.now(), startsSinceShow: 0, nextIndex: 0 }),
+    );
+  }, { version: 1, buddy: "ohru", muted: true, levels, works: [] });
+  await page.goto("./");
+  await page.getByRole("button", { name: "繼續闖關" }).click();
+  await openLesson(page, "它會一本正經地講錯");
+  for (let step = 0; step < 4; step += 1) await page.getByRole("button", { name: "下一句" }).click();
+  await expectTail(page, "本貓把眼睛閉上。這聽起來不對。喵～");
+  await shot(page, "v15-catch-tail-360");
+  await page.getByRole("button", { name: "回到地圖" }).click();
+  await openLesson(page, "很久以前的一個問題");
+  for (let step = 0; step < 4; step += 1) await page.getByRole("button", { name: "下一句" }).click();
+  await expectTail(page, "問題聽懂了，本貓再睜另一隻眼。喵～");
+  expect(errors).toEqual([]);
+});

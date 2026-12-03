@@ -11,6 +11,7 @@ import { useFocusHeading } from "../lib/focus";
 import { usePrefersReducedMotion } from "../lib/motion";
 import { BackIcon } from "./icons";
 import { Burst } from "./Burst";
+import { Spoken } from "./Spoken";
 
 type Mark = "hit" | "miss" | "todo";
 
@@ -181,7 +182,9 @@ export function QuizCard({
             </span>
             {verdict.detail ? <span className="quiz-verdict-sub">{verdict.detail}</span> : null}
           </p>
-          <p className="quiz-cheer">{cheer}</p>
+          <p className="quiz-cheer">
+            <Spoken who={buddy} text={cheer} />
+          </p>
           {streakText ? <p className="streak-chip">{streakText}</p> : null}
         </div>
       ) : null}

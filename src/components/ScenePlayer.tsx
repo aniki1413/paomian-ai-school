@@ -7,6 +7,7 @@ import { shouldPlayVoice, voiceUrl } from "../game/voice";
 import type { BuddyId } from "../game/types";
 import { useFocusHeading } from "../lib/focus";
 import { BackIcon, VolumeIcon } from "./icons";
+import { Spoken } from "./Spoken";
 
 const SPEAKER_NAME: Record<string, string> = {
   narrator: "旁白",
@@ -128,7 +129,9 @@ export function ScenePlayer({
         >
           {speakerName}
         </p>
-        <p style={{ margin: "0.35rem 0 0", fontSize: "1.12rem", fontWeight: 800, lineHeight: 1.55 }}>{beat.text}</p>
+        <p style={{ margin: "0.35rem 0 0", fontSize: "1.12rem", fontWeight: 800, lineHeight: 1.55 }}>
+          <Spoken who={beat.speaker} text={beat.text} />
+        </p>
       </div>
 
       <div className="stack">
