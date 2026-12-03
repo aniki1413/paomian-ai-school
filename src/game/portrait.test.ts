@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EPISODES } from "./episodes";
-import { portraitFile, showEyelidBar } from "./portrait";
+import { portraitFile } from "./portrait";
 
 describe("OHRU expressions", () => {
   it("uses the wink drawing when the cat opens the other eye", () => {
@@ -12,10 +12,9 @@ describe("OHRU expressions", () => {
     expect(portraitFile("ohru", "wink", "ohru.png")).toBe("ohru-wink.png");
   });
 
-  it("uses the closed-eye drawing and does not add a lid bar", () => {
+  it("uses the closed-eye drawing and leaves other characters on their own art", () => {
     expect(portraitFile("ohru", "eyesClosed", "ohru.png")).toBe("ohru-eyes-closed.png");
-    expect(showEyelidBar("ohru", "eyesClosed")).toBe(false);
-    expect(showEyelidBar("goose", "eyesClosed")).toBe(false);
     expect(portraitFile("goose", "eyesClosed", "goose.png")).toBe("goose.png");
+    expect(portraitFile("dad", "idle", "dad.png")).toBe("dad.png");
   });
 });

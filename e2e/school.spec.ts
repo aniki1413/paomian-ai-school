@@ -1,7 +1,8 @@
 import { copyFileSync, mkdirSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { EPISODES } from "../src/game/episodes";
 import { QUIZZES } from "../src/game/quizzes";
-import type { LessonId } from "../src/game/types";
+import type { LessonId, Tone } from "../src/game/types";
 
 const SHOT_DIR = "e2e/artifacts";
 
@@ -51,13 +52,20 @@ async function finishScene(page: Page) {
   throw new Error("場景沒有進入小考");
 }
 
+async function shownQuestion(page: Page, id: LessonId) {
+  const prompt = (await page.locator("h2").innerText()).trim();
+  const question = QUIZZES[id].find((item) => item.prompt === prompt);
+  if (!question) throw new Error(`${id} ${prompt}`);
+  return question;
+}
+
 async function aceQuiz(page: Page, id: LessonId) {
-  const questions = QUIZZES[id];
-  for (let index = 0; index < questions.length; index += 1) {
-    const correct = questions[index].choices.find((choice) => choice.correct);
+  const total = QUIZZES[id].length;
+  for (let index = 0; index < total; index += 1) {
+    const correct = (await shownQuestion(page, id)).choices.find((choice) => choice.correct);
     if (!correct) throw new Error(id);
     await page.getByRole("button", { name: correct.label, exact: true }).click();
-    await page.getByRole("button", { name: index === questions.length - 1 ? "看結果" : "下一題" }).click();
+    await page.getByRole("button", { name: index === total - 1 ? "看結果" : "下一題" }).click();
   }
 }
 
@@ -141,6 +149,9 @@ async function playWorkshops(page: Page, width: number) {
   await page.getByRole("button", { name: "送出" }).click();
   await expect(page.locator(".bubble.bot").filter({ hasText: "這題請爸爸媽媽再加一則。" })).toBeVisible();
   await expect(page.locator(".bubble.bot").filter({ hasText: "我還沒有這則規則" })).toBeVisible();
+  await page.getByLabel("跟機器人說").fill("你好");
+  await page.getByRole("button", { name: "送出" }).click();
+  await expect(page.locator(".bubble.bot").filter({ hasText: "你好呀" })).toBeVisible();
   await page.getByRole("button", { name: "完成試聊" }).click();
   await page.getByRole("button", { name: "下一關" }).click();
 
@@ -308,9 +319,8 @@ test(`result stars and quiz feedback at ${width}`, async ({ page }) => {
 
   const questions = QUIZZES.a1;
   await finishScene(page);
-  const firstRight = questions[0].choices.find((choice) => choice.correct);
-  const firstWrong = questions[1].choices.find((choice) => !choice.correct);
-  if (!firstRight || !firstWrong) throw new Error("a1");
+  const firstRight = (await shownQuestion(page, "a1")).choices.find((choice) => choice.correct);
+  if (!firstRight) throw new Error("a1");
   await answer(page, firstRight.label);
   await expect(page.getByRole("status")).toHaveAccessibleName("答對了！");
   await expect(page.locator(".quiz-verdict-title")).toHaveText("✓ 答對了！");
@@ -322,6 +332,8 @@ test(`result stars and quiz feedback at ${width}`, async ({ page }) => {
   expect(await page.locator(".choice-right").evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
   await shot(page, `quiz-right-${width}`);
   await page.getByRole("button", { name: "下一題" }).click();
+  const firstWrong = (await shownQuestion(page, "a1")).choices.find((choice) => !choice.correct);
+  if (!firstWrong) throw new Error("a1");
   await answer(page, firstWrong.label);
   await expect(page.getByRole("status")).toHaveAccessibleName("答錯了，看看正確的答案。");
   await expect(page.locator(".quiz-verdict-title")).toHaveText("✕ 答錯了");
@@ -334,9 +346,9 @@ test(`result stars and quiz feedback at ${width}`, async ({ page }) => {
   await expect(page.locator(".choice-dim")).toHaveCount(2);
   expect(await page.locator(".choice-wrong").evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
   await shot(page, `quiz-wrong-${width}`);
-  for (const question of questions.slice(2)) {
-    await page.getByRole("button", { name: question.choices.length === 4 ? "下一題" : "下一題" }).click();
-    const correct = question.choices.find((choice) => choice.correct);
+  for (let index = 2; index < questions.length; index += 1) {
+    await page.getByRole("button", { name: "下一題" }).click();
+    const correct = (await shownQuestion(page, "a1")).choices.find((choice) => choice.correct);
     if (!correct) throw new Error("choice");
     await answer(page, correct.label);
   }
@@ -345,10 +357,10 @@ test(`result stars and quiz feedback at ${width}`, async ({ page }) => {
   await expect(page.locator(".star.lg")).toHaveCount(3);
   await shot(page, `result-2-${width}`);
 
-  await page.getByRole("button", { name: "再練一次" }).click();
+  await page.getByRole("button", { name: "重看動畫＋小考" }).click();
   await finishScene(page);
   for (let index = 0; index < questions.length; index += 1) {
-    const correct = questions[index].choices.find((choice) => choice.correct);
+    const correct = (await shownQuestion(page, "a1")).choices.find((choice) => choice.correct);
     if (!correct) throw new Error("choice");
     await answer(page, correct.label);
     await page.getByRole("button", { name: index === questions.length - 1 ? "看結果" : "下一題" }).click();
@@ -356,10 +368,10 @@ test(`result stars and quiz feedback at ${width}`, async ({ page }) => {
   await expect(page.locator(".star.lg.filled")).toHaveCount(3);
   await shot(page, `result-3-${width}`);
 
-  await page.getByRole("button", { name: "再練一次" }).click();
+  await page.getByRole("button", { name: "重看動畫＋小考" }).click();
   await finishScene(page);
   for (let index = 0; index < questions.length; index += 1) {
-    const wrong = questions[index].choices.find((choice) => !choice.correct);
+    const wrong = (await shownQuestion(page, "a1")).choices.find((choice) => !choice.correct);
     if (!wrong) throw new Error("choice");
     await answer(page, wrong.label);
     await page.getByRole("button", { name: index === questions.length - 1 ? "看結果" : "下一題" }).click();
@@ -463,3 +475,226 @@ for (const width of [360, 390]) {
     await shot(page, `duplicate-rule-${width}`);
   });
 }
+
+function passedLessons(extra: Record<string, number> = {}) {
+  const levels: Record<string, { stars: number; points: number }> = {};
+  for (const id of LESSONS) levels[id] = { stars: id === "a8" ? 2 : 1, points: 10 };
+  for (const [id, stars] of Object.entries(extra)) levels[id] = { stars, points: 10 };
+  return levels;
+}
+
+async function openSaved(page: Page, save: unknown) {
+  await page.goto("./");
+  await page.evaluate((payload) => {
+    localStorage.setItem("paomian-ai-school-v1", JSON.stringify(payload));
+    localStorage.setItem(
+      "paomian-ai-sponsor-v1",
+      JSON.stringify({ lastShownAt: Date.now(), startsSinceShow: 0, nextIndex: 0 }),
+    );
+  }, save);
+  await page.reload();
+  await page.getByRole("button", { name: "繼續闖關" }).click();
+}
+
+function motionSelector(speaker: string | null) {
+  if (speaker === "narrator") return ".narrator-bubble";
+  if (speaker === "box") return ".stage > .glow-box";
+  return ".stage .sway";
+}
+
+async function readPositions(page: Page) {
+  const positions: number[] = [];
+  const seen = new Set<number>();
+  for (let index = 0; index < QUIZZES.a1.length; index += 1) {
+    await page.locator(".choice").first().click();
+    const slot = await page.locator(".choice").evaluateAll((els) => els.findIndex((el) => el.classList.contains("choice-right")));
+    positions.push(slot);
+    if (seen.size < 2 && !seen.has(slot)) {
+      seen.add(slot);
+      await shot(page, `quiz-check-${seen.size}-360`);
+    }
+    await page.getByRole("button", { name: index === QUIZZES.a1.length - 1 ? "看結果" : "下一題" }).click();
+  }
+  return positions;
+}
+
+test("quiz checks move, and a second try is not the same row", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("./");
+  await page.getByRole("button", { name: "開始闖關" }).click();
+  await dismissSponsor(page);
+  await page.getByRole("button", { name: "它是工具，不是新朋友", exact: true }).click();
+  await finishScene(page);
+  const first = await readPositions(page);
+  expect(new Set(first).size).toBeGreaterThanOrEqual(3);
+  await page.getByRole("button", { name: "只重考小考" }).click();
+  const second = await readPositions(page);
+  const seen = new Set([...first, ...second]);
+  expect(seen.size).toBeGreaterThanOrEqual(3);
+  expect(first.every((slot) => slot === first[0])).toBe(false);
+});
+
+test("every speaking beat sways, and reduced motion leaves a glow", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const levels = Object.fromEntries(LESSONS.map((id) => [id, { stars: 1, points: 1 }]));
+  await openSaved(page, {
+    version: 1,
+    buddy: "dad",
+    muted: true,
+    levels,
+    works: [],
+    draft: {
+      name: "",
+      buddyId: null,
+      greeting: "",
+      tone: null,
+      bio: "",
+      rules: [],
+      fallback: "",
+      chatted: false,
+    },
+  });
+
+  async function walk(reduced: boolean) {
+    let beats = 0;
+    for (const episode of EPISODES) {
+      await page.getByRole("button", { name: episode.title, exact: true }).click();
+      if (await page.getByRole("button", { name: "暫停" }).isVisible()) {
+        await page.getByRole("button", { name: "暫停" }).click();
+      }
+      if (await page.getByRole("button", { name: "關閉自動播放" }).isVisible()) {
+        await page.getByRole("button", { name: "關閉自動播放" }).click();
+      }
+      while (await page.getByRole("button", { name: "上一句" }).isEnabled()) {
+        await page.getByRole("button", { name: "上一句" }).click();
+      }
+      for (let index = 0; index < episode.beats.length; index += 1) {
+        const speaker = await page.locator(".stage").getAttribute("data-speaker");
+        expect(speaker).toBe(episode.beats[index].speaker);
+        const target = page.locator(motionSelector(speaker)).first();
+        const name = await target.evaluate((el) => getComputedStyle(el).animationName);
+        if (reduced) {
+          expect(name).toBe("none");
+          if (speaker !== "narrator" && speaker !== "box") {
+            expect(await target.evaluate((el) => getComputedStyle(el).filter)).not.toBe("none");
+          }
+        } else {
+          expect(name).not.toBe("none");
+        }
+        if (!reduced && episode.id === "a1" && index === 1) await shot(page, "talk-sway-360");
+        beats += 1;
+        if (index < episode.beats.length - 1) await page.getByRole("button", { name: "下一句" }).click();
+      }
+      await expectNoOverflow(page);
+      await page.getByRole("button", { name: "回到地圖" }).click();
+    }
+    expect(beats).toBe(41);
+  }
+
+  await walk(false);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await walk(true);
+});
+
+test("b3 shows five different examples", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openSaved(page, {
+    version: 1,
+    buddy: "dad",
+    muted: true,
+    levels: passedLessons({ b1: 1, b2: 1 }),
+    works: [],
+    draft: {
+      name: "點心幫手",
+      buddyId: "ligan",
+      greeting: "我是點心幫手。",
+      tone: "溫柔",
+      bio: "我只照規則回答。",
+      rules: [1, 2, 3, 4, 5].map((index) => ({ id: `rule-${index}`, hear: "", say: "" })),
+      fallback: "我還不會這題，請爸爸媽媽幫我加一則規則。",
+      chatted: false,
+    },
+  });
+  await page.getByRole("button", { name: "寫下五則規則", exact: true }).click();
+  const placeholders = await page.locator(".rule-row input").evaluateAll((els) =>
+    els.slice(0, 10).map((el) => (el as HTMLInputElement).placeholder),
+  );
+  expect(placeholders).toHaveLength(10);
+  expect(new Set(placeholders).size).toBe(10);
+  expect(placeholders.join("\n")).not.toContain("肚子餓");
+  expect(placeholders.join("\n")).not.toContain("洗手");
+  await expect(page.getByText("已寫好 0 / 5 則（重複的不算）")).toBeVisible();
+  await shot(page, "b3-examples-360");
+});
+
+test("b2 previews one sentence in three tones", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openSaved(page, {
+    version: 1,
+    buddy: "dad",
+    muted: true,
+    levels: passedLessons({ b1: 1 }),
+    works: [],
+    draft: {
+      name: "點心幫手",
+      buddyId: "ligan",
+      greeting: "我是點心幫手。",
+      tone: "溫柔",
+      bio: "",
+      rules: [1, 2, 3, 4, 5].map((index) => ({ id: `rule-${index}`, hear: "", say: "" })),
+      fallback: "我還不會這題，請爸爸媽媽幫我加一則規則。",
+      chatted: false,
+    },
+  });
+  await page.getByRole("button", { name: "寫一張個性卡片", exact: true }).click();
+  await expect(page.getByText("同一句話，三種說法")).toBeVisible();
+  await expect(page.getByText("嗯嗯，記得帶傘喔～ 🌸")).toBeVisible();
+  await expect(page.getByText("報告，記得帶傘。以上。 📋")).toBeVisible();
+  await expect(page.getByText("哇哈哈！記得帶傘！本機器人說的啦 🤪")).toBeVisible();
+  await page.getByRole("button", { name: "搞笑", exact: true }).click();
+  await expect(page.locator(".tone-card.on")).toContainText("搞笑");
+  await expect(page.getByText("語氣會改變它說話的樣子。你寫的規則內容不會變。")).toBeVisible();
+  await shot(page, "b2-tones-360");
+});
+
+test("b4 answers the same sentence differently for each tone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const replies: string[] = [];
+  const expected: Record<Tone, string> = {
+    溫柔: "嗯嗯，記得帶傘喔～ 🌸",
+    正經: "報告，記得帶傘。以上。 📋",
+    搞笑: "哇哈哈！記得帶傘！本機器人說的啦 🤪",
+  };
+  for (const tone of ["溫柔", "正經", "搞笑"] as const) {
+    await openSaved(page, {
+      version: 1,
+      buddy: "dad",
+      muted: true,
+      levels: passedLessons({ b1: 1, b2: 1, b3: 1 }),
+      works: [],
+      draft: {
+        name: "傘傘",
+        buddyId: "ligan",
+        greeting: "我是傘傘。",
+        tone,
+        bio: "我會提醒天氣。",
+        rules: [
+          { id: "r1", hear: "下雨", say: "記得帶傘" },
+          { id: "r2", hear: "想睡", say: "先刷牙再睡覺" },
+          { id: "r3", hear: "無聊", say: "來畫恐龍" },
+          { id: "r4", hear: "謝謝", say: "不客氣呀" },
+          { id: "r5", hear: "貓", say: "喵你好" },
+        ],
+        fallback: "我還不會這題，請爸爸媽媽幫我加一則規則。",
+        chatted: false,
+      },
+    });
+    await page.getByRole("button", { name: "試聊與後備句", exact: true }).click();
+    await page.getByLabel("跟機器人說").fill("下雨了");
+    await page.getByRole("button", { name: "送出" }).click();
+    await expect(page.getByText(expected[tone], { exact: true })).toBeVisible();
+    replies.push(expected[tone]);
+    await shot(page, `b4-tone-${tone}-360`);
+  }
+  expect(new Set(replies).size).toBe(3);
+});

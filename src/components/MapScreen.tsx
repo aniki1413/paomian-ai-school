@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { BUDDIES, CHAPTERS, MAX_STARS, characterSrc, levelsIn } from "../game/content";
 import { MAP_BEST_STAR_NOTE } from "../game/feedback";
-import { chapterOpen, levelOpen, sumStars } from "../game/save";
+import { chapterOpen, levelOpen, sumPoints, sumStars } from "../game/save";
 import type { BuddyId, SaveV1 } from "../game/types";
 import { BackIcon, LockIcon, Stars, VolumeIcon } from "./icons";
 
@@ -52,6 +52,8 @@ export function MapScreen({
         </div>
         <p style={{ margin: 0, fontWeight: 900, textAlign: "right" }}>
           星星 {sumStars(save)}/{MAX_STARS}
+          <br />
+          總分 {sumPoints(save)}
         </p>
       </div>
       <p className="muted" style={{ margin: 0, fontWeight: 800, lineHeight: 1.45 }}>

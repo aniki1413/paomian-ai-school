@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { levelById } from "./content";
-import { chapterOpen, emptySave, levelOpen, loadSave, passedGate, writeSave } from "./save";
+import { chapterOpen, emptySave, levelOpen, loadSave, passedGate, sumPoints, writeSave } from "./save";
 import type { Level, SaveV1 } from "./types";
 
 function level(id: string): Level {
@@ -57,6 +57,13 @@ describe("unlock rules", () => {
     expect(passedGate(level("b5"), 1)).toBe(false);
     expect(passedGate(level("b5"), 2)).toBe(true);
     expect(passedGate(level("b1"), 1)).toBe(true);
+  });
+
+  it("adds level points into the map total", () => {
+    const save = withStars({ a1: 3, a2: 1 });
+    save.levels.a1.points = 400;
+    save.levels.a2.points = 120;
+    expect(sumPoints(save)).toBe(520);
   });
 
   it("round-trips stars, mute and works", () => {

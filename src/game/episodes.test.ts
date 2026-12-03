@@ -80,7 +80,7 @@ describe("quizzes and stars", () => {
   it("uses four choices and the same star scale as the sister app", () => {
     for (const questions of Object.values(QUIZZES)) {
       expect(questions.length).toBeGreaterThanOrEqual(3);
-      expect(questions.length).toBeLessThanOrEqual(5);
+      expect(questions.length).toBeLessThanOrEqual(7);
       for (const question of questions) {
         expect(question.choices).toHaveLength(4);
         expect(question.choices.filter((choice) => choice.correct)).toHaveLength(1);
@@ -92,11 +92,15 @@ describe("quizzes and stars", () => {
     expect(starsForQuiz(3, 5)).toBe(2);
     expect(starsForQuiz(2, 5)).toBe(1);
     expect(starsForQuiz(0, 4)).toBe(1);
+    expect(QUIZZES.a8).toHaveLength(7);
+    expect(starsForQuiz(7, 7)).toBe(3);
+    expect(starsForQuiz(5, 7)).toBe(2);
+    expect(starsForQuiz(4, 7)).toBe(1);
   });
 
-  it("uses the spoken answers for all 33 questions", () => {
+  it("uses the spoken answers for all 35 questions", () => {
     const explains = Object.values(QUIZZES).flatMap((questions) => questions.map((question) => question.explain));
-    expect(explains).toHaveLength(33);
+    expect(explains).toHaveLength(35);
     expect(explains[0]?.startsWith("不會喔。")).toBe(true);
     expect(explains[4]?.startsWith("不是喔，AI 不是昨天")).toBe(true);
     expect(explains[21]?.startsWith("「會下草莓雨，記得帶盤子」這種話")).toBe(true);

@@ -10,8 +10,11 @@ export function ResultView({
   bestStars,
   canNext,
   canShelf,
+  points,
+  bestPoints,
   onMap,
   onReplay,
+  onQuizOnly,
   onNext,
   onShelf,
 }: {
@@ -22,8 +25,11 @@ export function ResultView({
   bestStars: number;
   canNext: boolean;
   canShelf: boolean;
+  points?: number;
+  bestPoints?: number;
   onMap: () => void;
   onReplay: () => void;
+  onQuizOnly?: () => void;
   onNext: () => void;
   onShelf: () => void;
 }) {
@@ -42,6 +48,9 @@ export function ResultView({
       {typeof correct === "number" && typeof total === "number" ? (
         <p style={{ margin: 0, fontWeight: 900 }}>答對 {correct} / {total}</p>
       ) : null}
+      {typeof points === "number" && typeof bestPoints === "number" ? (
+        <p style={{ margin: 0, fontWeight: 900 }}>本次 {points} 分 · 最高 {bestPoints} 分</p>
+      ) : null}
       <button type="button" className="btn-main btn-block" onClick={onMap}>
         回到地圖
       </button>
@@ -56,8 +65,13 @@ export function ResultView({
         </button>
       ) : null}
       <button type="button" className="btn-ghost btn-block" onClick={onReplay}>
-        再練一次
+        {onQuizOnly ? "重看動畫＋小考" : "再練一次"}
       </button>
+      {onQuizOnly ? (
+        <button type="button" className="btn-ghost btn-block" onClick={onQuizOnly}>
+          只重考小考
+        </button>
+      ) : null}
     </section>
   );
 }

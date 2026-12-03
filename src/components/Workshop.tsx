@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { completeRules, makeId, repeatsEarlierHear, workshopReady } from "../game/bot";
+import { chatProgressLabel, completeRules, EMPTY_CHAT, makeId, repeatsEarlierHear, workshopReady, type ChatStats, type MatchVia } from "../game/bot";
 import { BUDDIES, characterSrc } from "../game/content";
+import { RULE_EXAMPLES } from "../game/examples";
+import { styleRuleReply } from "../game/tone";
 import type { DraftBot, Level, Tone } from "../game/types";
 import { ChatPanel } from "./ChatPanel";
 import { BackIcon, VolumeIcon } from "./icons";
@@ -22,10 +24,10 @@ export function Workshop({
   onToggleMute: () => void;
   onBack: () => void;
   onDraft: (draft: DraftBot) => void;
-  onFinish: (chattedNow: boolean) => void;
+  onFinish: (chat: ChatStats) => void;
 }) {
-  const [chattedNow, setChattedNow] = useState(false);
-  const ready = workshopReady(level.id as "b1" | "b2" | "b3" | "b4" | "b5", draft, chattedNow);
+  const [chat, setChat] = useState<ChatStats>(EMPTY_CHAT);
+  const ready = workshopReady(level.id as "b1" | "b2" | "b3" | "b4" | "b5", draft, chat);
   const doneLabel =
     level.id === "b4" ? "完成試聊" : level.id === "b5" ? "發佈到成果書架" : level.id === "b3" ? "五則規則寫好了" : level.id === "b2" ? "個性寫好了" : "名字取好了";
 
@@ -36,7 +38,7 @@ export function Workshop({
           <BackIcon />
         </button>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p className="kicker">{level.boss ? "工坊 · 章節考" : "工坊"} · 沒有配音</p>
+          <p className="kicker">{level.boss ? "工坊 · 章節考" : "工坊"}</p>
           <h1 style={{ fontSize: "1.35rem" }}>{level.title}</h1>
         </div>
         <button type="button" className="btn-ghost icon-btn" onClick={onToggleMute} aria-label={muted ? "打開聲音" : "關掉聲音"}>
@@ -53,28 +55,36 @@ export function Workshop({
         <StepChat
           draft={draft}
           onDraft={onDraft}
-          onSent={() => {
-            setChattedNow(true);
+          onSent={(via) => {
+            setChat((current) => addChat(current, via));
             if (!draft.chatted) onDraft({ ...draft, chatted: true });
           }}
         />
       ) : null}
       {level.id === "b5" ? <StepPublish draft={draft} /> : null}
       <div className="dock">
-        <button type="button" className="btn-main btn-block" disabled={!ready} onClick={() => onFinish(chattedNow)}>
+        <button type="button" className="btn-main btn-block" disabled={!ready} onClick={() => onFinish(chat)}>
           {doneLabel}
         </button>
-        {ready ? null : <p className="muted" style={{ fontWeight: 800 }}>{hint(level.id, chattedNow)}</p>}
+        {ready ? null : <p className="muted" style={{ fontWeight: 800 }}>{hint(level.id, chat)}</p>}
       </div>
     </section>
   );
 }
 
-function hint(id: string, chattedNow: boolean) {
+function addChat(current: ChatStats, via: MatchVia): ChatStats {
+  return {
+    sent: current.sent + 1,
+    rules: current.rules + (via === "rule" ? 1 : 0),
+    fallbacks: current.fallbacks + (via === "fallback" ? 1 : 0),
+  };
+}
+
+function hint(id: string, chat: ChatStats) {
   if (id === "b1") return "寫下名字、選一位家人當外觀，再寫一句招呼語。";
   if (id === "b2") return "選一種語氣，再寫一句自我介紹。";
-  if (id === "b3") return "要寫滿五則，每一則都要有「聽到」和「回答」。";
-  if (id === "b4") return chattedNow ? "再確認後備句。" : "先真的送出一句話，看看它怎麼回。";
+  if (id === "b3") return "重複的、太短的，或跟「聽到」一樣的，都不算進這五則。";
+  if (id === "b4") return chatProgressLabel(chat);
   return "名字、個性、五則規則和試聊都完成，才能發佈。";
 }
 
@@ -123,6 +133,9 @@ function StepName({ draft, onDraft }: { draft: DraftBot; onDraft: (draft: DraftB
 }
 
 function StepPersona({ draft, onDraft }: { draft: DraftBot; onDraft: (draft: DraftBot) => void }) {
+  const sample = completeRules(draft)[0];
+  const hear = sample?.hear ?? "下雨";
+  const say = sample?.say ?? "記得帶傘";
   return (
     <div className="stack">
       <p style={{ margin: 0, fontWeight: 900 }}>語氣</p>
@@ -139,6 +152,28 @@ function StepPersona({ draft, onDraft }: { draft: DraftBot; onDraft: (draft: Dra
           </button>
         ))}
       </div>
+      <div className="stack">
+        <p style={{ margin: 0, fontWeight: 900 }}>同一句話，三種說法</p>
+        <p className="muted" style={{ margin: 0, fontWeight: 800 }}>
+          {hear} → {say}
+        </p>
+        <div className="tone-preview-row">
+          {TONES.map((tone) => (
+            <button
+              key={tone}
+              type="button"
+              className={draft.tone === tone ? "tone-card on" : "tone-card"}
+              aria-pressed={draft.tone === tone}
+              onClick={() => onDraft({ ...draft, tone })}
+            >
+              <span className="tone-badge" data-tone={tone}>
+                {tone}
+              </span>
+              <p style={{ margin: "0.35rem 0 0" }}>{styleRuleReply(tone, say, 0)}</p>
+            </button>
+          ))}
+        </div>
+      </div>
       <label className="field">
         自我介紹
         <textarea
@@ -150,7 +185,7 @@ function StepPersona({ draft, onDraft }: { draft: DraftBot; onDraft: (draft: Dra
         />
       </label>
       <p className="muted" style={{ margin: 0, fontWeight: 800 }}>
-        語氣只寫在卡片上。回答時它仍然只會說規則裡的話。
+        語氣會改變它說話的樣子。你寫的規則內容不會變。
       </p>
     </div>
   );
@@ -160,20 +195,22 @@ function StepRules({ draft, onDraft }: { draft: DraftBot; onDraft: (draft: Draft
   const done = completeRules(draft).length;
   return (
     <div className="stack">
-      <p className="notice">如果聽到這些字，就回答這句話。例如：聽到「肚子餓」，回答「先洗手再吃餅乾」。</p>
-      <p style={{ margin: 0, fontWeight: 900 }}>
-        已寫好 {done} / 5 則
-      </p>
-      {draft.rules.map((rule, index) => (
+      <p className="notice">聽到哪些字，就回答哪一句。想放好幾個關鍵字，中間用「、」分開。每一則下面都有一個小例子可以參考。</p>
+      <p style={{ margin: 0, fontWeight: 900 }}>已寫好 {done} / 5 則（重複的不算）</p>
+      {draft.rules.map((rule, index) => {
+        const example = RULE_EXAMPLES[index % RULE_EXAMPLES.length];
+        return (
         <div key={rule.id} className="sticker rule-row" style={{ padding: "0.75rem" }}>
-          <p style={{ margin: 0, fontWeight: 900 }}>第 {index + 1} 則</p>
+          <p style={{ margin: 0, fontWeight: 900 }}>
+            第 {index + 1} 則 <span aria-hidden="true">{example.icon}</span>
+          </p>
           <label className="field">
             如果聽到
             <input
               aria-label={`第${index + 1}則聽到`}
               value={rule.hear}
               maxLength={24}
-              placeholder="例如：肚子餓"
+              placeholder={example.hear}
               onChange={(event) => updateRule(draft, onDraft, index, event.target.value, rule.say)}
             />
           </label>
@@ -183,7 +220,7 @@ function StepRules({ draft, onDraft }: { draft: DraftBot; onDraft: (draft: Draft
               aria-label={`第${index + 1}則回答`}
               value={rule.say}
               maxLength={40}
-              placeholder="例如：先洗手再吃餅乾"
+              placeholder={example.say}
               onChange={(event) => updateRule(draft, onDraft, index, rule.hear, event.target.value)}
             />
           </label>
@@ -191,7 +228,8 @@ function StepRules({ draft, onDraft }: { draft: DraftBot; onDraft: (draft: Draft
             <p className="rule-warn">這則跟前面重複了，聊天時會先用第一則。</p>
           ) : null}
         </div>
-      ))}
+        );
+      })}
       {draft.rules.length < 8 ? (
         <button
           type="button"
@@ -217,7 +255,7 @@ function StepChat({
 }: {
   draft: DraftBot;
   onDraft: (draft: DraftBot) => void;
-  onSent: () => void;
+  onSent: (via: MatchVia) => void;
 }) {
   return (
     <div className="stack">
@@ -230,10 +268,15 @@ function StepChat({
           onChange={(event) => onDraft({ ...draft, fallback: event.target.value })}
         />
       </label>
+      <p className="muted" style={{ margin: 0, fontWeight: 800 }}>
+        換一種語氣，同一句話會變喔（可以回上一關試試）。
+      </p>
       <ChatPanel
         card={{
           name: draft.name || "機器人",
           greeting: draft.greeting,
+          tone: draft.tone ?? undefined,
+          bio: draft.bio,
           rules: draft.rules,
           fallback: draft.fallback,
         }}
