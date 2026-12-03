@@ -4,6 +4,7 @@ import { BUDDIES, characterSrc } from "../game/content";
 import { RULE_EXAMPLES } from "../game/examples";
 import { styleRuleReply } from "../game/tone";
 import type { DraftBot, Level, Tone } from "../game/types";
+import { useFocusHeading } from "../lib/focus";
 import { ChatPanel } from "./ChatPanel";
 import { BackIcon, VolumeIcon } from "./icons";
 
@@ -27,6 +28,7 @@ export function Workshop({
   onFinish: (chat: ChatStats) => void;
 }) {
   const [chat, setChat] = useState<ChatStats>(EMPTY_CHAT);
+  const heading = useFocusHeading();
   const ready = workshopReady(level.id as "b1" | "b2" | "b3" | "b4" | "b5", draft, chat);
   const doneLabel =
     level.id === "b4" ? "完成試聊" : level.id === "b5" ? "發佈到成果書架" : level.id === "b3" ? "五則規則寫好了" : level.id === "b2" ? "個性寫好了" : "名字取好了";
@@ -39,7 +41,9 @@ export function Workshop({
         </button>
         <div style={{ flex: 1, minWidth: 0 }}>
           <p className="kicker">{level.boss ? "工坊 · 章節考" : "工坊"}</p>
-          <h1 style={{ fontSize: "1.35rem" }}>{level.title}</h1>
+          <h1 ref={heading} tabIndex={-1} style={{ fontSize: "1.35rem" }}>
+            {level.title}
+          </h1>
         </div>
         <button type="button" className="btn-ghost icon-btn" onClick={onToggleMute} aria-label={muted ? "打開聲音" : "關掉聲音"}>
           <VolumeIcon muted={muted} />

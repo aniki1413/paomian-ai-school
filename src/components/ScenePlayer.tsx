@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { buddyById, characterSrc } from "../game/content";
+import { isTypingTarget, sceneKeyAction } from "../game/keys";
 import { portraitFile } from "../game/portrait";
 import type { Beat } from "../game/episodes";
 import { shouldPlayVoice, voiceUrl } from "../game/voice";
 import type { BuddyId } from "../game/types";
+import { useFocusHeading } from "../lib/focus";
 import { BackIcon, VolumeIcon } from "./icons";
 
 const SPEAKER_NAME: Record<string, string> = {
@@ -29,6 +31,7 @@ export function ScenePlayer({
   doneLabel: string;
 }) {
   const [index, setIndex] = useState(0);
+  const heading = useFocusHeading();
   const [paused, setPaused] = useState(false);
   const [autoplay, setAutoplay] = useState(true);
   const beat = beats[index];
@@ -53,6 +56,20 @@ export function ScenePlayer({
     return () => window.clearTimeout(timer);
   }, [autoplay, paused, last, beat.durationMs, beats.length, index]);
 
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
+      const action = sceneKeyAction({ key: event.key, typing: isTypingTarget(target?.tagName) });
+      if (!action) return;
+      event.preventDefault();
+      if (action === "pause") setPaused((value) => !value);
+      if (action === "prev") setIndex((value) => Math.max(0, value - 1));
+      if (action === "next" && !last) setIndex((value) => Math.min(beats.length - 1, value + 1));
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [last, beats.length]);
+
   const speakerName =
     beat.speaker === "narrator" || beat.speaker === "box"
       ? SPEAKER_NAME[beat.speaker]
@@ -66,7 +83,9 @@ export function ScenePlayer({
         </button>
         <div style={{ flex: 1, minWidth: 0 }}>
           <p className="kicker">動畫課 · 約 {seconds} 秒</p>
-          <h1 className="screen-title">{title}</h1>
+          <h1 ref={heading} tabIndex={-1} className="screen-title">
+            {title}
+          </h1>
         </div>
         <button
           type="button"

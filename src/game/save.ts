@@ -2,6 +2,14 @@ import { emptyDraft, makeId } from "./bot";
 import { CHAPTERS, levelsIn } from "./content";
 import type { BuddyId, ChapterId, Level, PersonaCard, SaveV1, Tone } from "./types";
 
+function asStreak(value: unknown): SaveV1["streak"] {
+  if (!value || typeof value !== "object") return undefined;
+  const row = value as { last?: unknown; days?: unknown };
+  if (typeof row.last !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(row.last)) return undefined;
+  if (typeof row.days !== "number" || !Number.isFinite(row.days) || row.days < 1) return undefined;
+  return { last: row.last, days: Math.floor(row.days) };
+}
+
 export const SAVE_KEY = "paomian-ai-school-v1";
 
 const TONES: Tone[] = ["溫柔", "正經", "搞笑"];
@@ -11,6 +19,7 @@ export const emptySave = (): SaveV1 => ({
   version: 1,
   buddy: "dad",
   muted: false,
+  haptics: true,
   levels: {},
   works: [],
   draft: emptyDraft(),
@@ -91,6 +100,8 @@ export function loadSave(): SaveV1 {
       version: 1,
       buddy,
       muted: Boolean(parsed.muted),
+      haptics: typeof parsed.haptics === "boolean" ? parsed.haptics : true,
+      streak: asStreak(parsed.streak),
       levels: parsed.levels,
       works: asWorks(parsed.works),
       draft,

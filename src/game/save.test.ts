@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { levelById } from "./content";
-import { chapterOpen, emptySave, levelOpen, loadSave, passedGate, sumPoints, writeSave } from "./save";
+import { chapterOpen, emptySave, levelOpen, loadSave, passedGate, sumPoints, writeSave, SAVE_KEY } from "./save";
 import type { Level, SaveV1 } from "./types";
 
 function level(id: string): Level {
@@ -102,5 +102,35 @@ describe("unlock rules", () => {
     expect(loaded.levels.a1.stars).toBe(3);
     expect(loaded.works[0]?.name).toBe("點心幫手");
     expect(loaded.works[0]?.rules[0]?.say).toBe("先洗手");
+  });
+
+  it("turns haptics on for an old save and keeps a later choice", () => {
+    const memory = new Map<string, string>();
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      value: {
+        getItem: (key: string) => memory.get(key) ?? null,
+        setItem: (key: string, value: string) => memory.set(key, value),
+        removeItem: (key: string) => memory.delete(key),
+        clear: () => memory.clear(),
+        key: (index: number) => [...memory.keys()][index] ?? null,
+        get length() {
+          return memory.size;
+        },
+      },
+    });
+    memory.set(SAVE_KEY, JSON.stringify({ version: 1, buddy: "mom", muted: false, levels: { a1: { stars: 1, points: 10 } }, works: [] }));
+    const loaded = loadSave();
+    expect(loaded.haptics).toBe(true);
+    expect(loaded.levels.a1.stars).toBe(1);
+    writeSave(loaded);
+    expect(loadSave().haptics).toBe(true);
+    writeSave({ ...loaded, haptics: false });
+    expect(loadSave().haptics).toBe(false);
+    writeSave({ ...loaded, haptics: true });
+    expect(loadSave().haptics).toBe(true);
+    expect(loadSave().streak).toBeUndefined();
+    writeSave({ ...loaded, streak: { last: "2026-12-03", days: 4 } });
+    expect(loadSave().streak).toEqual({ last: "2026-12-03", days: 4 });
   });
 });

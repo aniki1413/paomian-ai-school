@@ -44,7 +44,7 @@ export function resultCopy(input: {
     return { headline: "再練一次", detail: "章節考要兩顆星，下一章才會打開。" };
   }
   if (input.stars === 1) {
-    return { headline: "先過關", detail: "先過關。想再看懂一點，可以重看動畫。" };
+    return { headline: "先過關", detail: "想再看懂一點，可以重看動畫。" };
   }
   if (input.stars === 3) return { headline: "過關", detail: "三顆星。這一關的要求都完成了。" };
   return { headline: "過關", detail: "兩顆星。可以往下，也可以再練一次。" };

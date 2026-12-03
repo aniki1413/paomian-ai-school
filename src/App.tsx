@@ -1,20 +1,30 @@
 import { useEffect, useState } from "react";
 import { Bookshelf } from "./components/Bookshelf";
 import { MapScreen } from "./components/MapScreen";
+import { ParentView } from "./components/ParentView";
 import { QuizCard } from "./components/QuizCard";
 import { ResultView } from "./components/ResultView";
 import { ScenePlayer } from "./components/ScenePlayer";
 import { SponsorGate } from "./components/SponsorGate";
 import { TitleScreen } from "./components/TitleScreen";
 import { Workshop } from "./components/Workshop";
+import { newBadges } from "./game/badges";
 import { canFinishWorkshop, publishDraft, type ChatStats } from "./game/bot";
 import { levelById, nextLevelId } from "./game/content";
 import { episodeById } from "./game/episodes";
 import { QUIZZES } from "./game/quizzes";
-import { emptySave, levelOpen, loadSave, writeSave } from "./game/save";
+import { newlyUnlocked } from "./game/progress";
+import { bumpStreak, localToday } from "./game/streak";
+import { chapterOpen, emptySave, levelOpen, loadSave, writeSave } from "./game/save";
 import { offerSponsor, type SponsorAd } from "./game/sponsor";
 import { quizPoints, starsForQuiz, starsForWorkshop, workshopPoints } from "./game/stars";
-import type { LessonId, SaveV1, WorkshopId } from "./game/types";
+import type { LessonId, LevelId, SaveV1, WorkshopId } from "./game/types";
+
+type InstallPrompt = Event & { prompt: () => Promise<void> };
+
+function iosDevice() {
+  return typeof navigator !== "undefined" && /iPad|iPhone|iPod/.test(navigator.userAgent);
+}
 
 type Screen =
   | { name: "title" }
@@ -22,29 +32,52 @@ type Screen =
   | { name: "lesson"; id: string; attempt: number }
   | { name: "quiz"; id: LessonId; attempt: number }
   | { name: "workshop"; id: string; attempt: number }
-  | { name: "result"; id: string; stars: 1 | 2 | 3; correct?: number; total?: number; points?: number; bestPoints?: number; attempt: number }
-  | { name: "shelf" };
+  | { name: "result"; id: string; stars: 1 | 2 | 3; correct?: number; total?: number; points?: number; bestPoints?: number; attempt: number; badges: string[] }
+  | { name: "shelf" }
+  | { name: "parent" };
 
 export function App() {
-  const [save, setSave] = useState<SaveV1 | null>(null);
+  const [save, setSave] = useState<SaveV1>(() => loadSave());
   const [screen, setScreen] = useState<Screen>({ name: "title" });
   const [ad, setAd] = useState<SponsorAd | null>(null);
+  const [freshIds, setFreshIds] = useState<LevelId[]>([]);
+  const [chapterTwoBanner, setChapterTwoBanner] = useState(false);
+  const [installEvent, setInstallEvent] = useState<InstallPrompt | null>(null);
 
   useEffect(() => {
-    setSave(loadSave());
-  }, []);
+    if (screen.name !== "map") window.scrollTo(0, 0);
+  }, [screen.name]);
 
-  if (!save) return <main className="page" />;
+  useEffect(() => {
+    const onPrompt = (event: Event) => {
+      event.preventDefault();
+      setInstallEvent(event as InstallPrompt);
+    };
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
+  }, []);
 
   function persist(next: SaveV1) {
     setSave(next);
     writeSave(next);
   }
 
+  function noteUnlocks(before: SaveV1, after: SaveV1) {
+    setFreshIds(newlyUnlocked(before, after));
+    if (!chapterOpen(before, "b") && chapterOpen(after, "b")) setChapterTwoBanner(true);
+  }
+
+  function leaveMap(next: Screen) {
+    setFreshIds([]);
+    setChapterTwoBanner(false);
+    setScreen(next);
+  }
+
   function withStars(base: SaveV1, id: string, stars: number, points: number): SaveV1 {
     const prev = base.levels[id];
     return {
       ...base,
+      streak: bumpStreak(base.streak, localToday()),
       levels: {
         ...base.levels,
         [id]: {
@@ -95,10 +128,24 @@ export function App() {
           save={save}
           onBuddy={(id) => persist({ ...save, buddy: id })}
           onToggleMute={() => persist({ ...save, muted: !save.muted })}
-          onReset={() => persist(emptySave())}
-          onBack={() => setScreen({ name: "title" })}
-          onPlay={(id) => openLevel(id)}
-          onShelf={() => setScreen({ name: "shelf" })}
+          onToggleHaptics={() => persist({ ...save, haptics: save.haptics === false })}
+          onReset={() => {
+            setFreshIds([]);
+            setChapterTwoBanner(false);
+            persist(emptySave());
+          }}
+          onBack={() => leaveMap({ name: "title" })}
+          onPlay={(id) => {
+            setFreshIds([]);
+            setChapterTwoBanner(false);
+            openLevel(id);
+          }}
+          onShelf={() => leaveMap({ name: "shelf" })}
+          onParent={() => leaveMap({ name: "parent" })}
+          showInstall={Boolean(installEvent) && !iosDevice()}
+          onInstall={() => void installEvent?.prompt()}
+          freshIds={freshIds}
+          chapterTwoBanner={chapterTwoBanner}
         />
       ) : null}
 
@@ -122,11 +169,16 @@ export function App() {
           remember={episodeById(quizId)?.remember ?? ""}
           boss={levelById(quizId)?.boss}
           questions={QUIZZES[quizId]}
+          muted={save.muted}
+          haptics={save.haptics !== false}
+          buddy={save.buddy}
+          attempt={screen.attempt}
           onBack={() => setScreen({ name: "map" })}
           onDone={(correct, total) => {
             const stars = starsForQuiz(correct, total);
             const points = quizPoints(correct, stars);
             const next = withStars(save, quizId, stars, points);
+            noteUnlocks(save, next);
             persist(next);
             setScreen({
               name: "result",
@@ -137,6 +189,7 @@ export function App() {
               points,
               bestPoints: next.levels[quizId]?.points ?? points,
               attempt: screen.attempt,
+              badges: newBadges(save, next),
             });
           }}
         />
@@ -164,6 +217,7 @@ export function App() {
               );
               if (!duplicate) next = { ...next, works: [...save.works, card] };
             }
+            noteUnlocks(save, next);
             persist(next);
             setScreen({
               name: "result",
@@ -172,6 +226,7 @@ export function App() {
               points,
               bestPoints: next.levels[workshopLevel.id]?.points ?? points,
               attempt: screen.attempt,
+              badges: newBadges(save, next),
             });
           }}
         />
@@ -201,10 +256,17 @@ export function App() {
           }
           onNext={() => goNext(screen.id)}
           onShelf={() => setScreen({ name: "shelf" })}
+          muted={save.muted}
+          haptics={save.haptics !== false}
+          attempt={screen.attempt}
+          buddyId={save.buddy}
+          badges={screen.badges}
         />
       ) : null}
 
       {screen.name === "shelf" ? <Bookshelf works={save.works} onBack={() => setScreen({ name: "map" })} /> : null}
+
+      {screen.name === "parent" ? <ParentView save={save} onBack={() => setScreen({ name: "map" })} /> : null}
 
       {ad ? (
         <SponsorGate

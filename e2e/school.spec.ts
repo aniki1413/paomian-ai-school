@@ -101,6 +101,9 @@ async function playAllLessons(page: Page, width: number) {
       await expectOneLine(page.locator(".screen-title"));
       await shot(page, "04-quiz-360");
     }
+    if (id === "a1") {
+      await expect(page.locator(".kicker").first()).not.toContainText("沒有配音");
+    }
     await aceQuiz(page, id);
     await page.getByRole("button", { name: "下一關" }).click();
   }
@@ -518,7 +521,7 @@ async function readPositions(page: Page) {
   return positions;
 }
 
-test("quiz checks move, and a second try is not the same row", async ({ page }) => {
+test("quiz answers do not sit in one slot", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("./");
   await page.getByRole("button", { name: "開始闖關" }).click();
@@ -575,9 +578,7 @@ test("every speaking beat sways, and reduced motion leaves a glow", async ({ pag
         const name = await target.evaluate((el) => getComputedStyle(el).animationName);
         if (reduced) {
           expect(name).toBe("none");
-          if (speaker !== "narrator" && speaker !== "box") {
-            expect(await target.evaluate((el) => getComputedStyle(el).filter)).not.toBe("none");
-          }
+          expect(await target.evaluate((el) => getComputedStyle(el).filter)).not.toBe("none");
         } else {
           expect(name).not.toBe("none");
         }
@@ -647,6 +648,7 @@ test("b2 previews one sentence in three tones", async ({ page }) => {
     },
   });
   await page.getByRole("button", { name: "寫一張個性卡片", exact: true }).click();
+  await expect(page.locator(".kicker").first()).not.toContainText("沒有配音");
   await expect(page.getByText("同一句話，三種說法")).toBeVisible();
   await expect(page.getByText("嗯嗯，記得帶傘喔～ 🌸")).toBeVisible();
   await expect(page.getByText("報告，記得帶傘。以上。 📋")).toBeVisible();

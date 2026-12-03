@@ -48,7 +48,7 @@ describe("result and map notes", () => {
   it("calls a one-star finish 先過關, including when every answer is wrong", () => {
     const copy = resultCopy({ stars: 1, boss: false });
     expect(copy.headline).toBe("先過關");
-    expect(copy.detail).toBe("先過關。想再看懂一點，可以重看動畫。");
+    expect(copy.detail).toBe("想再看懂一點，可以重看動畫。");
     expect(resultCopy({ stars: 1, boss: true }).headline).toBe("再練一次");
   });
 
