@@ -1,13 +1,15 @@
 import { BUDDIES, MAX_STARS, characterSrc } from "../game/content";
 import { sumStars } from "../game/save";
 import type { SaveV1 } from "../game/types";
+import { useFocusHeading } from "../lib/focus";
 
 export function TitleScreen({ save, onStart }: { save: SaveV1; onStart: () => void }) {
   const stars = sumStars(save);
+  const heading = useFocusHeading();
   return (
     <section className="page stack" style={{ minHeight: "100dvh" }}>
       <p className="kicker">泡麵家族 · 請爸爸媽媽陪著讀</p>
-      <h1 className="title-hero">
+      <h1 ref={heading} tabIndex={-1} className="title-hero">
         泡麵家
         <br />
         AI 小學堂

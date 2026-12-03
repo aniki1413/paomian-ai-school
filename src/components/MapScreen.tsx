@@ -6,6 +6,7 @@ import { nextLevelToPlay } from "../game/progress";
 import { chapterOpen, levelOpen, sumPoints, sumStars } from "../game/save";
 import type { BuddyId, LevelId, SaveV1 } from "../game/types";
 import { hapticsSupported, playSfx } from "../lib/audio";
+import { useFocusHeading } from "../lib/focus";
 import { usePrefersReducedMotion } from "../lib/motion";
 import { BackIcon, LockIcon, Stars, VolumeIcon } from "./icons";
 
@@ -39,6 +40,7 @@ export function MapScreen({
   const nextId = nextLevelToPlay(save);
   const earned = earnedBadges(save);
   const reduced = usePrefersReducedMotion();
+  const heading = useFocusHeading();
 
   useEffect(() => {
     if (!nextId || nextId === "a1") return;
@@ -60,7 +62,9 @@ export function MapScreen({
         </button>
         <div style={{ flex: 1, minWidth: 0 }}>
           <p className="kicker">闖關地圖</p>
-          <h1 style={{ fontSize: "1.6rem" }}>AI 小學堂</h1>
+          <h1 ref={heading} tabIndex={-1} style={{ fontSize: "1.6rem" }}>
+            AI 小學堂
+          </h1>
         </div>
         <button type="button" className="btn-ghost icon-btn" onClick={onToggleMute} aria-label={save.muted ? "打開聲音" : "關掉聲音"}>
           <VolumeIcon muted={save.muted} />

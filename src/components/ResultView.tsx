@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { resultStatus } from "../game/keys";
 import { badgeById } from "../game/badges";
 import { burstCount } from "../game/burst";
 import { resultDetail } from "../game/cheer";
@@ -7,6 +8,7 @@ import { lowerThanBestNote, resultCopy } from "../game/feedback";
 import type { SfxName } from "../game/sfx";
 import type { BuddyId } from "../game/types";
 import { buzz, playSfx } from "../lib/audio";
+import { useFocusHeading } from "../lib/focus";
 import { Burst } from "./Burst";
 import { Stars } from "./icons";
 
@@ -58,6 +60,9 @@ export function ResultView({
   const detail = resultDetail(stars, level?.boss, attempt);
   const buddy = buddyById(buddyId);
   const kept = lowerThanBestNote(stars, bestStars);
+  const heading = useFocusHeading();
+  const blocked = Boolean(level?.boss && stars < 2);
+  const summary = resultStatus({ stars, correct, blocked });
   const [burst, setBurst] = useState(0);
   const [badgeBurst, setBadgeBurst] = useState(false);
 
@@ -101,7 +106,12 @@ export function ResultView({
         <img src={characterSrc(buddy.img)} alt="" />
         <p style={{ margin: 0, fontWeight: 800 }}>{buddy.line}</p>
       </div>
-      <h1 style={{ margin: 0, fontSize: "2rem" }}>{copy.headline}</h1>
+      <h1 ref={heading} tabIndex={-1} style={{ margin: 0, fontSize: "2rem" }}>
+        {copy.headline}
+      </h1>
+      <p className="sr-only" role="status">
+        {summary}
+      </p>
       <p style={{ margin: 0, fontWeight: 800 }}>{level?.title}</p>
       <div className="result-stars">
         <Stars count={stars} large pop />

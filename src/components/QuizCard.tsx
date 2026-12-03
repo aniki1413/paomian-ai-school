@@ -1,11 +1,13 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { arrangeQuiz } from "../game/arrange";
 import { burstCount } from "../game/burst";
 import { cheerFor, nextStreak, streakLabel } from "../game/cheer";
+import { isTypingTarget, quizKeyAction } from "../game/keys";
 import { answerVerdict, choiceFeedbackClass } from "../game/feedback";
 import type { Question } from "../game/quizzes";
 import type { BuddyId } from "../game/types";
 import { buzz, playSfx } from "../lib/audio";
+import { useFocusHeading } from "../lib/focus";
 import { usePrefersReducedMotion } from "../lib/motion";
 import { BackIcon } from "./icons";
 import { Burst } from "./Burst";
@@ -42,6 +44,7 @@ export function QuizCard({
   const [streak, setStreak] = useState(0);
   const correctRef = useRef(0);
   const reduced = usePrefersReducedMotion();
+  const heading = useFocusHeading();
   const question = arranged[index];
   const last = index >= arranged.length - 1;
   const pickedChoice = question.choices.find((choice) => choice.id === picked);
@@ -83,6 +86,29 @@ export function QuizCard({
     setPicked(null);
   }
 
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
+      const action = quizKeyAction({
+        key: event.key,
+        picked: Boolean(picked),
+        choiceCount: question.choices.length,
+        typing: isTypingTarget(target?.tagName),
+      });
+      if (!action) return;
+      if (action.type === "choice") {
+        const choice = question.choices[action.index];
+        if (choice) choose(choice.id);
+      }
+      if (action.type === "next") {
+        event.preventDefault();
+        next();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   return (
     <section className="page stack">
       <header className="topbar">
@@ -91,7 +117,9 @@ export function QuizCard({
         </button>
         <div style={{ flex: 1, minWidth: 0 }}>
           <p className="kicker">{boss ? "章節考" : "小考"}</p>
-          <h1 className="screen-title">{title}</h1>
+          <h1 ref={heading} tabIndex={-1} className="screen-title">
+            {title}
+          </h1>
         </div>
       </header>
       <p className="notice">{remember}</p>
@@ -154,6 +182,7 @@ export function QuizCard({
           <p style={{ margin: 0, fontWeight: 800, lineHeight: 1.5 }}>{question.explain}</p>
         </div>
       ) : null}
+      <p className="key-hint">鍵盤：1–4 選答案，Enter 下一題</p>
       <button type="button" className="btn-main btn-block" disabled={!picked} onClick={next}>
         {last ? "看結果" : "下一題"}
       </button>

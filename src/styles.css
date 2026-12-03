@@ -16,7 +16,7 @@
   --color-maroon: #8e2f2a;
   --color-maroon-deep: #6e221e;
   --color-rose: #f3a7a8;
-  --color-muted: #8d6b58;
+  --color-muted: #6f4f3d;
   --font-sans: "PingFang TC", "Microsoft JhengHei", "WenQuanYi Micro Hei", sans-serif;
   --radius-card: 1.35rem;
 }
@@ -51,6 +51,32 @@ img {
 button:not(:disabled),
 [role="button"]:not(:disabled) {
   cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #ffe38a;
+  border-radius: inherit;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.key-hint {
+  display: none;
+  margin: 0;
+  color: var(--color-muted);
+  font-weight: 800;
 }
 
 .title-hero {
@@ -119,10 +145,15 @@ button:not(:disabled),
 }
 
 .btn-main:disabled,
-.btn-ghost:disabled,
-.choice:disabled {
+.btn-ghost:disabled {
   opacity: 0.45;
   cursor: default;
+}
+
+.choice:disabled {
+  cursor: default;
+  color: var(--color-muted);
+  background: #f4e3d4;
 }
 
 .btn-block {
@@ -960,6 +991,12 @@ button:not(:disabled),
 
   .choice.next {
     border-width: 5px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .key-hint {
+    display: block;
   }
 }
 

@@ -122,6 +122,7 @@ test("three-star result pops in the middle and settles at the end", async ({ pag
     await page.getByRole("button", { name: index === total - 1 ? "看結果" : "下一題" }).click();
   }
   await expect(page.locator(".star.lg.filled.pop")).toHaveCount(3);
+  await expectTapTargets(page);
   await page.waitForTimeout(280);
   await shot(page, "result-3-mid-360", false);
   await page.waitForTimeout(2600);
@@ -173,6 +174,56 @@ test("a buddy cheers in their own words", async ({ page }) => {
   await answerShown(page, true);
   await expect(page.locator(".quiz-cheer")).toHaveText("揮翅膀！答對了！");
   await shot(page, "quiz-cheer-goose-360");
+});
+
+async function expectTapTargets(page: Page) {
+  const small = await page.locator("button:visible").evaluateAll((els) =>
+    els.flatMap((el) => {
+      const box = el.getBoundingClientRect();
+      if (box.width < 1 || box.height < 1) return [];
+      if (box.width >= 44 && box.height >= 44) return [];
+      const label = el.getAttribute("aria-label") || (el.textContent || "").trim().slice(0, 24);
+      return [`${Math.round(box.width)}x${Math.round(box.height)} ${label}`];
+    }),
+  );
+  expect(small).toEqual([]);
+}
+
+test("keyboard answers a question and tab stops keep a visible ring", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openMap(page);
+  await expectTapTargets(page);
+  const focused = await page.evaluate(() => document.activeElement?.tagName);
+  expect(focused).toBe("H1");
+  await page.getByRole("button", { name: "它是工具，不是新朋友", exact: true }).click();
+  await finishScene(page);
+  await expectTapTargets(page);
+  await page.keyboard.press("2");
+  await expect(page.locator(".quiz-verdict")).toBeVisible();
+  await shot(page, "quiz-key-360");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".quiz-verdict")).toHaveCount(0);
+  for (let step = 0; step < 6; step += 1) {
+    await page.keyboard.press("Tab");
+    const outline = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      if (!el || el === document.body) return "skip";
+      return getComputedStyle(el).outlineStyle;
+    });
+    if (outline !== "skip") expect(outline).not.toBe("none");
+  }
+});
+
+test("workshop buttons are large enough to tap", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.addInitScript(() => {
+    const levels = Object.fromEntries(["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"].map((id) => [id, { stars: id === "a8" ? 2 : 1, points: 1 }]));
+    localStorage.setItem("paomian-ai-school-v1", JSON.stringify({ version: 1, buddy: "dad", muted: true, levels, works: [] }));
+    localStorage.setItem("paomian-ai-sponsor-v1", JSON.stringify({ lastShownAt: Date.now(), startsSinceShow: 0, nextIndex: 0 }));
+  });
+  await openMap(page);
+  await page.getByRole("button", { name: "給機器人取名字", exact: true }).click();
+  await expectTapTargets(page);
 });
 
 test("reduced motion shows a still sparkle instead of burst pieces", async ({ page }) => {

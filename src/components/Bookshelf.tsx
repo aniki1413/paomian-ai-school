@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { buddyById, characterSrc } from "../game/content";
 import type { PersonaCard } from "../game/types";
+import { useFocusHeading } from "../lib/focus";
 import { ChatPanel } from "./ChatPanel";
 import { BackIcon } from "./icons";
 
 export function Bookshelf({ works, onBack }: { works: PersonaCard[]; onBack: () => void }) {
   const [openId, setOpenId] = useState<string | null>(null);
+  const heading = useFocusHeading();
   const card = works.find((item) => item.id === openId) ?? null;
 
   return (
@@ -16,7 +18,9 @@ export function Bookshelf({ works, onBack }: { works: PersonaCard[]; onBack: () 
         </button>
         <div>
           <p className="kicker">成果書架</p>
-          <h1 style={{ fontSize: "1.5rem" }}>{card ? card.name : "自己做的機器人"}</h1>
+          <h1 ref={heading} tabIndex={-1} style={{ fontSize: "1.5rem" }}>
+            {card ? card.name : "自己做的機器人"}
+          </h1>
         </div>
       </header>
       {card ? (
