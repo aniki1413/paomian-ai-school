@@ -156,6 +156,10 @@ button:not(:disabled),
   background: #f4e3d4;
 }
 
+.level-grid .choice:disabled {
+  opacity: 0.72;
+}
+
 .btn-block {
   width: 100%;
 }
@@ -183,7 +187,7 @@ button:not(:disabled),
 }
 
 .choice-right {
-  background: #1f8a4c;
+  background: #187a40;
   color: var(--color-cream);
   opacity: 1;
 }
@@ -309,11 +313,11 @@ button:not(:disabled),
 }
 
 .quiz-verdict.good {
-  color: #1f8a4c;
+  color: #145c2a;
 }
 
 .quiz-verdict.bad {
-  color: #d43333;
+  color: #a82020;
 }
 
 .topbar {
@@ -1120,4 +1124,21 @@ button:not(:disabled),
   .field textarea {
     min-height: 3.2rem;
   }
+
+  .quiz-page {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .quiz-page .quiz-body {
+    min-height: 0;
+    flex: 1;
+    overflow: auto;
+  }
+}
+
+.quiz-dock {
+  position: sticky;
+  bottom: 0.75rem;
+  z-index: 2;
 }

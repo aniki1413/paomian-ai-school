@@ -33,13 +33,17 @@ async function precache() {
     urls.add(`./characters/${name}.png`);
   }
   for (const name of ["icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon-180.png"]) {
-    urls.add(`./icons/${name}.png`);
+    urls.add(`./icons/${name}`);
   }
   await Promise.all(
     [...urls].map(async (url) => {
       try {
         const response = await fetch(url);
-        if (response.ok) await cache.put(url, response);
+        if (!response.ok) return;
+        const type = response.headers.get("content-type") || "";
+        const looksLikeImage = /\/(icons|characters)\//.test(url) || /\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(url);
+        if (looksLikeImage && type.includes("text/html")) return;
+        await cache.put(url, response);
       } catch {
         // 單一檔案失敗不要讓整個安裝停住。
       }

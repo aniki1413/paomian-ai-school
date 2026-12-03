@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BADGES, earnedBadges } from "../game/badges";
 import { BUDDIES, CHAPTERS, MAX_STARS, characterSrc, levelsIn } from "../game/content";
 import { MAP_BEST_STAR_NOTE } from "../game/feedback";
@@ -50,16 +50,21 @@ export function MapScreen({
 
   useEffect(() => {
     if (!nextId || nextId === "a1") return;
-    document.querySelector(`[data-level="${nextId}"]`)?.scrollIntoView({
-      block: "center",
-      behavior: reduced ? "auto" : "smooth",
+    const frame = window.requestAnimationFrame(() => {
+      document.querySelector(`[data-level="${nextId}"]`)?.scrollIntoView({
+        block: "center",
+        behavior: reduced ? "auto" : "smooth",
+      });
     });
+    return () => window.cancelAnimationFrame(frame);
   }, [nextId, reduced]);
 
+  const playedUnlock = useRef(false);
   useEffect(() => {
-    if (freshIds.length === 0) return;
+    if (playedUnlock.current || freshIds.length === 0) return;
+    playedUnlock.current = true;
     playSfx("unlock", { muted: save.muted });
-  }, []);
+  }, [freshIds.length, save.muted]);
   return (
     <section className="page stack">
       <header className="topbar">
@@ -102,7 +107,7 @@ export function MapScreen({
                 return (
                   <li key={badge.id} className={on ? "badge-on" : "badge-off"}>
                     {badge.emoji} {badge.name}
-                    {on ? "" : `　${badge.rule}`}
+                    {on ? "" : `\u3000${badge.rule}`}
                   </li>
                 );
               })}
@@ -140,7 +145,7 @@ export function MapScreen({
         const levels = levelsIn(chapter.id);
         const cleared = levels.filter((level) => (save.levels[level.id]?.stars ?? 0) > 0).length;
         return (
-          <article key={chapter.id} className="sticker" style={{ padding: "0.9rem", opacity: open ? 1 : 0.72 }}>
+          <article key={chapter.id} className="sticker" style={{ padding: "0.9rem" }}>
             {chapter.id === "b" && chapterTwoBanner ? <p className="chapter-banner">第二章打開了！</p> : null}
             <p className="kicker">
               {chapter.index} {open ? "" : "尚未解鎖"}
@@ -220,7 +225,8 @@ export function MapScreen({
         <h2 style={{ margin: "0.15rem 0 0.7rem", fontSize: "1.35rem" }}>聲音與裝置</h2>
         <div className="stack">
           <button type="button" className="btn-ghost btn-block" aria-pressed={!save.muted} onClick={onToggleMute}>
-            聲音與音效　{save.muted ? "關" : "開"}
+            聲音與音效{"\u3000"}
+            {save.muted ? "關" : "開"}
           </button>
           <button
             type="button"
@@ -229,7 +235,8 @@ export function MapScreen({
             disabled={!canVibrate}
             onClick={onToggleHaptics}
           >
-            震動回饋　{hapticsOn ? "開" : "關"}
+            震動回饋{"\u3000"}
+            {hapticsOn ? "開" : "關"}
           </button>
           {canVibrate ? null : (
             <p className="muted" style={{ margin: 0, fontWeight: 800 }}>

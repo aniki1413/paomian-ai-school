@@ -37,7 +37,7 @@ type Screen =
   | { name: "parent" };
 
 export function App() {
-  const [save, setSave] = useState<SaveV1 | null>(null);
+  const [save, setSave] = useState<SaveV1>(() => loadSave());
   const [screen, setScreen] = useState<Screen>({ name: "title" });
   const [ad, setAd] = useState<SponsorAd | null>(null);
   const [freshIds, setFreshIds] = useState<LevelId[]>([]);
@@ -45,11 +45,7 @@ export function App() {
   const [installEvent, setInstallEvent] = useState<InstallPrompt | null>(null);
 
   useEffect(() => {
-    setSave(loadSave());
-  }, []);
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
+    if (screen.name !== "map") window.scrollTo(0, 0);
   }, [screen.name]);
 
   useEffect(() => {
@@ -60,8 +56,6 @@ export function App() {
     window.addEventListener("beforeinstallprompt", onPrompt);
     return () => window.removeEventListener("beforeinstallprompt", onPrompt);
   }, []);
-
-  if (!save) return <main className="page" />;
 
   function persist(next: SaveV1) {
     setSave(next);

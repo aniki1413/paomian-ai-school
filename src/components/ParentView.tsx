@@ -38,10 +38,13 @@ export function ParentView({ save, onBack }: { save: SaveV1; onBack: () => void 
         <ul className="parent-list">
           {summary.lessons.map((lesson) => (
             <li key={lesson.id} className="parent-lesson">
-              第 {lesson.index} 課　{lesson.title}　
+              第 {lesson.index} 課{"\u3000"}
+              {lesson.title}
+              {"\u3000"}
               {lesson.played ? (
                 <>
-                  {starMarks(lesson.stars)}　最高 {lesson.points} 分　重點：{lesson.point}
+                  {starMarks(lesson.stars)}
+                  {"\u3000"}最高 {lesson.points} 分{"\u3000"}重點：{lesson.point}
                 </>
               ) : (
                 "還沒玩"

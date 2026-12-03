@@ -18,7 +18,7 @@ export function TitleScreen({ save, onStart }: { save: SaveV1; onStart: () => vo
   return (
     <section className="page stack" style={{ minHeight: "100dvh" }}>
       <p className="kicker">泡麵家族 · 請爸爸媽媽陪著讀</p>
-      <h1 ref={heading} tabIndex={-1} className="title-hero">
+      <h1 ref={heading} tabIndex={-1} className="title-hero" aria-label="泡麵家 AI 小學堂">
         泡麵家
         <br />
         AI 小學堂

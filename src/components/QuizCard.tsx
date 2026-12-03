@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { arrangeQuiz } from "../game/arrange";
 import { burstCount } from "../game/burst";
 import { cheerFor, nextStreak, streakLabel } from "../game/cheer";
-import { isTypingTarget, quizKeyAction } from "../game/keys";
+import { isInteractiveTarget, isTypingTarget, quizKeyAction } from "../game/keys";
 import { answerVerdict, choiceFeedbackClass } from "../game/feedback";
 import type { Question } from "../game/quizzes";
 import type { BuddyId } from "../game/types";
@@ -94,6 +94,7 @@ export function QuizCard({
         picked: Boolean(picked),
         choiceCount: question.choices.length,
         typing: isTypingTarget(target?.tagName),
+        interactive: isInteractiveTarget(target?.tagName),
       });
       if (!action) return;
       if (action.type === "choice") {
@@ -110,7 +111,8 @@ export function QuizCard({
   });
 
   return (
-    <section className="page stack">
+    <section className="page stack quiz-page">
+      <div className="stack quiz-body">
       <header className="topbar">
         <button type="button" className="btn-ghost icon-btn" onClick={onBack} aria-label="回到地圖">
           <BackIcon />
@@ -183,7 +185,8 @@ export function QuizCard({
         </div>
       ) : null}
       <p className="key-hint">鍵盤：1–4 選答案，Enter 下一題</p>
-      <button type="button" className="btn-main btn-block" disabled={!picked} onClick={next}>
+      </div>
+      <button type="button" className="btn-main btn-block quiz-dock" disabled={!picked} onClick={next}>
         {last ? "看結果" : "下一題"}
       </button>
     </section>

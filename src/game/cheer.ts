@@ -22,14 +22,35 @@ export const WRONG_LINES = [
   "慢慢來，不急。",
 ];
 
-export const BUDDY_CHEER: Record<BuddyId, { right: string; wrong: string }> = {
-  dad: { right: "做決定前先觀察，你剛剛就做到了。", wrong: "先觀察解答，再決定下一題。" },
-  mom: { right: "慢慢看，你看得很準。", wrong: "不急，慢慢看就懂了。" },
-  lizhang: { right: "重點整理好了，你全都抓到。", wrong: "我來幫你整理一下重點。" },
-  ligan: { right: "耶！我也想知道答案，你好厲害！", wrong: "這題我也好想知道，一起看解答吧！" },
-  ohru: { right: "本貓睜眼看到了，答得好。", wrong: "本貓閉一隻眼，再看一次。" },
-  idee: { right: "圓圓的重點，你吞進肚子裡了。", wrong: "把重點再吞一次，圓圓的。" },
-  goose: { right: "揮翅膀！答對了！", wrong: "翅膀軟軟的，再試一次！" },
+export const BUDDY_CHEER: Record<BuddyId, { right: string[]; wrong: string[] }> = {
+  dad: {
+    right: ["做決定前先觀察，你剛剛就做到了。", "先看清楚再決定，你做到了。"],
+    wrong: ["先觀察解答，再決定下一題。", "看完解答再決定，不急。"],
+  },
+  mom: {
+    right: ["慢慢看，你看得很準。", "不急，你看得剛剛好。"],
+    wrong: ["不急，慢慢看就懂了。", "慢慢來，看完就懂了。"],
+  },
+  lizhang: {
+    right: ["重點整理好了，你全都抓到。", "重點都在這，你抓到了。"],
+    wrong: ["我來幫你整理一下重點。", "我們把重點再排一次。"],
+  },
+  ligan: {
+    right: ["耶！我也想知道答案，你好厲害！", "哇，你好厲害，我也想學！"],
+    wrong: ["這題我也好想知道，一起看解答吧！", "一起看解答，我也想懂！"],
+  },
+  ohru: {
+    right: ["本貓睜眼看到了，答得好。", "本貓睜眼了，這題答得好。"],
+    wrong: ["本貓閉一隻眼，再看一次。", "本貓先閉眼，看解答再來。"],
+  },
+  idee: {
+    right: ["圓圓的重點，你吞進肚子裡了。", "這顆重點，圓圓吞下去了。"],
+    wrong: ["把重點再吞一次，圓圓的。", "再吞一次重點，圓圓的。"],
+  },
+  goose: {
+    right: ["揮翅膀！答對了！", "翅膀揮起來，答對啦！"],
+    wrong: ["翅膀軟軟的，再試一次！", "翅膀收一收，看解答吧。"],
+  },
 };
 
 const RESULT_LINES: Record<1 | 2 | 3, string[]> = {
@@ -40,9 +61,12 @@ const RESULT_LINES: Record<1 | 2 | 3, string[]> = {
 
 export const BOSS_RETRY_DETAIL = "章節考要兩顆星，下一章才會打開。";
 
-/** 偶數題用學伴的話，奇數題用通用輪替，絕不連兩題同一句。 */
+/** 偶數題用學伴的話（兩句輪替），奇數題用通用輪替，絕不連兩題同一句。 */
 export function cheerFor(input: { kind: "right" | "wrong"; buddy: BuddyId; questionIndex: number; attempt: number }) {
-  if (input.questionIndex % 2 === 0) return BUDDY_CHEER[input.buddy][input.kind];
+  if (input.questionIndex % 2 === 0) {
+    const lines = BUDDY_CHEER[input.buddy][input.kind];
+    return lines[Math.floor(input.questionIndex / 2) % lines.length];
+  }
   const lines = input.kind === "right" ? CORRECT_LINES : WRONG_LINES;
   return lines[(input.attempt * 3 + input.questionIndex) % lines.length];
 }
@@ -65,6 +89,6 @@ export function resultDetail(stars: 1 | 2 | 3, boss: boolean | undefined, attemp
 }
 
 export function cheerLines() {
-  const buddyLines = Object.values(BUDDY_CHEER).flatMap((line) => [line.right, line.wrong]);
+  const buddyLines = Object.values(BUDDY_CHEER).flatMap((line) => [...line.right, ...line.wrong]);
   return [...CORRECT_LINES, ...WRONG_LINES, ...buddyLines, ...Object.values(RESULT_LINES).flat()];
 }

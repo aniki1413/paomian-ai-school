@@ -7,7 +7,8 @@ describe("keyboard actions", () => {
     expect(quizKeyAction({ key: "4", picked: false, choiceCount: 3, typing: false })).toBeNull();
     expect(quizKeyAction({ key: "2", picked: true, choiceCount: 4, typing: false })).toBeNull();
     expect(quizKeyAction({ key: "Enter", picked: true, choiceCount: 4, typing: false })).toEqual({ type: "next" });
-    expect(quizKeyAction({ key: "n", picked: true, choiceCount: 4, typing: false })).toEqual({ type: "next" });
+    expect(quizKeyAction({ key: "Enter", picked: true, choiceCount: 4, typing: false, interactive: true })).toBeNull();
+    expect(quizKeyAction({ key: "n", picked: true, choiceCount: 4, typing: false, interactive: true })).toEqual({ type: "next" });
     expect(quizKeyAction({ key: "1", picked: false, choiceCount: 4, typing: true })).toBeNull();
     expect(isTypingTarget("INPUT")).toBe(true);
     expect(isTypingTarget("BUTTON")).toBe(false);

@@ -262,6 +262,24 @@ test("the school reloads offline after the service worker is ready", async ({ pa
     const response = await page.request.get(new URL(icon.src, page.url()).href);
     expect(response.status()).toBe(200);
   }
+  const cachedIcon = await page.evaluate(async () => {
+    const names = await caches.keys();
+    const found: string[] = [];
+    let type = "";
+    for (const name of names) {
+      const cache = await caches.open(name);
+      for (const request of await cache.keys()) {
+        found.push(request.url);
+        if (request.url.endsWith("/icons/icon-192.png")) {
+          const hit = await cache.match(request);
+          type = hit?.headers.get("content-type") || "";
+        }
+      }
+    }
+    return { type, pngPng: found.filter((url) => url.endsWith(".png.png")) };
+  });
+  expect(cachedIcon.type).toContain("image/png");
+  expect(cachedIcon.pngPng).toEqual([]);
   await page.context().setOffline(true);
   await page.reload();
   await expect(page.getByRole("heading", { name: /泡麵家/ })).toBeVisible();
@@ -369,6 +387,203 @@ test("a streak of two days shows on the cover and one day does not", async ({ pa
   await page.reload();
   await expect(page.getByText("已連續玩 3 天 🔥")).toBeVisible();
   await shot(page, "streak-360");
+});
+
+function passedLessons(stars: number) {
+  return Object.fromEntries(["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"].map((id) => [id, { stars, points: 10 }]));
+}
+
+async function openSeededMap(page: Page, levels: Record<string, { stars: number; points: number }>) {
+  await page.addInitScript((payload) => {
+    localStorage.setItem("paomian-ai-school-v1", JSON.stringify({ version: 1, buddy: "dad", muted: true, levels: payload, works: [] }));
+    localStorage.setItem(
+      "paomian-ai-sponsor-v1",
+      JSON.stringify({ lastShownAt: Date.now(), startsSinceShow: 0, nextIndex: 0 }),
+    );
+  }, levels);
+  await page.goto("./");
+  await page.getByRole("button", { name: "繼續闖關" }).click();
+  await expect(page.getByRole("heading", { name: "AI 小學堂" })).toBeVisible();
+}
+
+async function expectNextLevelCentered(page: Page) {
+  await expect.poll(async () => page.evaluate(() => window.scrollY), { timeout: 4000 }).toBeGreaterThan(300);
+  const top = await page.locator(".choice.next").evaluate((el) => el.getBoundingClientRect().top);
+  expect(top).toBeGreaterThanOrEqual(0);
+  expect(top).toBeLessThanOrEqual(800);
+}
+
+for (const reduced of [false, true]) {
+  test(`map scrolls the next level into view${reduced ? " with reduced motion" : ""}`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    if (reduced) await page.emulateMedia({ reducedMotion: "reduce" });
+    await openSeededMap(page, passedLessons(3));
+    await expect(page.locator(".choice.next")).toHaveAttribute("data-level", "b1");
+    await expectNextLevelCentered(page);
+    await shot(page, reduced ? "map-scroll-reduced-360" : "map-scroll-360");
+  });
+}
+
+test("chapter two banner stays in view after it unlocks", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const early = Object.fromEntries(["a1", "a2", "a3", "a4", "a5", "a6", "a7"].map((id) => [id, { stars: 1, points: 1 }]));
+  await openSeededMap(page, early);
+  await page.getByRole("button", { name: "全家的 AI 約定", exact: true }).click();
+  await finishScene(page);
+  for (let index = 0; index < QUIZZES.a8.length; index += 1) {
+    const prompt = (await page.locator("h2").innerText()).trim();
+    const correct = QUIZZES.a8.find((item) => item.prompt === prompt)?.choices.find((choice) => choice.correct);
+    if (!correct) throw new Error(prompt);
+    await page.getByRole("button", { name: correct.label, exact: true }).click();
+    await page.getByRole("button", { name: index === QUIZZES.a8.length - 1 ? "看結果" : "下一題" }).click();
+  }
+  await page.getByRole("button", { name: "回到地圖" }).click();
+  const banner = page.getByText("第二章打開了！");
+  await expect(banner).toBeVisible();
+  await expect(banner).toBeInViewport();
+  await shot(page, "chapter-two-banner-360");
+});
+
+test("enter on the map button leaves the quiz", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openA1Quiz(page);
+  await answerShown(page, true);
+  const back = page.getByRole("button", { name: "回到地圖" });
+  for (let step = 0; step < 25 && !(await back.evaluate((el) => el === document.activeElement)); step += 1) {
+    await page.keyboard.press("Shift+Tab");
+  }
+  await expect(back).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "AI 小學堂" })).toBeVisible();
+  await expect(page.locator(".quiz-verdict")).toHaveCount(0);
+});
+
+async function contrastFailures(page: Page) {
+  return page.evaluate(() => {
+    function parse(input: string) {
+      const match = input.match(/rgba?\(([^)]+)\)/);
+      if (!match) return null;
+      const parts = match[1].split(",").map((part) => Number(part.trim()));
+      return { r: parts[0], g: parts[1], b: parts[2], a: parts.length > 3 ? parts[3] : 1 };
+    }
+    function over(fg: { r: number; g: number; b: number; a: number }, bg: { r: number; g: number; b: number; a: number }) {
+      const a = fg.a + bg.a * (1 - fg.a);
+      if (a <= 0) return bg;
+      return {
+        r: (fg.r * fg.a + bg.r * bg.a * (1 - fg.a)) / a,
+        g: (fg.g * fg.a + bg.g * bg.a * (1 - fg.a)) / a,
+        b: (fg.b * fg.a + bg.b * bg.a * (1 - fg.a)) / a,
+        a,
+      };
+    }
+    function linear(channel: number) {
+      const value = channel / 255;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    }
+    function luminance(color: { r: number; g: number; b: number }) {
+      return 0.2126 * linear(color.r) + 0.7152 * linear(color.g) + 0.0722 * linear(color.b);
+    }
+    function ratio(fg: { r: number; g: number; b: number }, bg: { r: number; g: number; b: number }) {
+      const hi = Math.max(luminance(fg), luminance(bg));
+      const lo = Math.min(luminance(fg), luminance(bg));
+      return (hi + 0.05) / (lo + 0.05);
+    }
+    const failures: string[] = [];
+    const nodes = document.querySelectorAll("body *");
+    for (const el of nodes) {
+      const node = el as HTMLElement;
+      if (node.closest(".title-hero, .choice-dim, [aria-hidden='true'], [disabled]")) continue;
+      if (node.closest("button[disabled], .choice:disabled")) continue;
+      const style = getComputedStyle(node);
+      if (style.display === "none" || style.visibility === "hidden") continue;
+      const own = Array.from(node.childNodes)
+        .filter((child) => child.nodeType === Node.TEXT_NODE)
+        .map((child) => child.textContent || "")
+        .join("")
+        .trim();
+      if (!own) continue;
+      const fg = parse(style.color);
+      if (!fg) continue;
+      let bg = { r: 246, g: 210, b: 174, a: 1 };
+      const chain: HTMLElement[] = [];
+      let parent: HTMLElement | null = node;
+      while (parent) {
+        chain.push(parent);
+        parent = parent.parentElement;
+      }
+      for (let index = chain.length - 1; index >= 0; index -= 1) {
+        const layer = parse(getComputedStyle(chain[index]).backgroundColor);
+        if (layer && layer.a > 0) bg = over(layer, bg);
+      }
+      const paint = over(fg, bg);
+      const score = ratio(paint, bg);
+      const size = parseFloat(style.fontSize);
+      const weight = Number(style.fontWeight);
+      const large = size >= 24 || (size >= 18.66 && weight >= 700);
+      const need = large ? 3 : 4.5;
+      if (score + 0.02 < need) failures.push(`${score.toFixed(2)} < ${need} 「${own.slice(0, 24)}」`);
+    }
+    return failures;
+  });
+}
+
+test("text contrast holds on the cover, map, quiz, and result", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("./");
+  expect(await contrastFailures(page)).toEqual([]);
+  await shot(page, "contrast-cover-360", false);
+  await openMap(page);
+  expect(await contrastFailures(page)).toEqual([]);
+  await page.getByRole("button", { name: "它是工具，不是新朋友", exact: true }).click();
+  await finishScene(page);
+  await answerShown(page, true);
+  expect(await contrastFailures(page)).toEqual([]);
+  await page.getByRole("button", { name: "下一題" }).click();
+  for (let index = 1; index < QUIZZES.a1.length; index += 1) {
+    await answerShown(page, true);
+    await page.getByRole("button", { name: index === QUIZZES.a1.length - 1 ? "看結果" : "下一題" }).click();
+  }
+  expect(await contrastFailures(page)).toEqual([]);
+  await shot(page, "contrast-result-360", false);
+});
+
+test("the longest explanation keeps the next button on a wide screen", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  let longest = { id: "a1" as keyof typeof QUIZZES, prompt: QUIZZES.a1[0].prompt, len: 0 };
+  for (const id of Object.keys(QUIZZES) as Array<keyof typeof QUIZZES>) {
+    for (const question of QUIZZES[id]) {
+      if (question.explain.length > longest.len) longest = { id, prompt: question.prompt, len: question.explain.length };
+    }
+  }
+  const levels = Object.fromEntries(["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"].map((id) => [id, { stars: 1, points: 1 }]));
+  await openSeededMap(page, levels);
+  const title = {
+    a1: "它是工具，不是新朋友",
+    a2: "很久以前的一個問題",
+    a3: "如果這樣，就那樣",
+    a4: "用例子來教它",
+    a5: "它變得很會說話",
+    a6: "它會一本正經地講錯",
+    a7: "秘密不要交給它",
+    a8: "全家的 AI 約定",
+  }[longest.id];
+  await page.getByRole("button", { name: title, exact: true }).click();
+  await finishScene(page);
+  const total = QUIZZES[longest.id].length;
+  for (let index = 0; index < total; index += 1) {
+    const prompt = (await page.locator("h2").innerText()).trim();
+    const question = QUIZZES[longest.id].find((item) => item.prompt === prompt);
+    const correct = question?.choices.find((choice) => choice.correct);
+    if (!correct) throw new Error(prompt);
+    await page.getByRole("button", { name: correct.label, exact: true }).click();
+    if (prompt === longest.prompt) break;
+    await page.getByRole("button", { name: index === total - 1 ? "看結果" : "下一題" }).click();
+  }
+  const dock = page.locator(".quiz-dock");
+  await expect(dock).toBeInViewport();
+  const bottom = await dock.evaluate((el) => el.getBoundingClientRect().bottom);
+  expect(bottom).toBeLessThanOrEqual(800);
+  await shot(page, "wide-quiz-next-1280", false);
 });
 
 test("reduced motion shows a still sparkle instead of burst pieces", async ({ page }) => {
