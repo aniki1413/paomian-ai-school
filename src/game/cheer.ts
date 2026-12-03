@@ -1,3 +1,4 @@
+import { withCatchphrase } from "./catchphrase";
 import type { BuddyId } from "./types";
 
 export const CORRECT_LINES = [
@@ -22,6 +23,10 @@ export const WRONG_LINES = [
   "慢慢來，不急。",
 ];
 
+function voiced(id: BuddyId, lines: string[]) {
+  return lines.map((line) => withCatchphrase(id, line));
+}
+
 export const BUDDY_CHEER: Record<BuddyId, { right: string[]; wrong: string[] }> = {
   dad: {
     right: ["做決定前先觀察，你剛剛就做到了。", "先看清楚再決定，你做到了。", "觀察完再下決定，漂亮。", "你先看再選，這就是對的。"],
@@ -40,16 +45,16 @@ export const BUDDY_CHEER: Record<BuddyId, { right: string[]; wrong: string[] }> 
     wrong: ["這題我也好想知道，一起看解答吧！", "一起看解答，我也想懂！", "我們一起看，我也想懂！", "解答在這裡，我陪你看！"],
   },
   ohru: {
-    right: ["本貓睜眼看到了，答得好。", "本貓睜眼了，這題答得好。", "本貓睜開眼，這題過了。", "答得好，本貓批准了。"],
-    wrong: ["本貓閉一隻眼，再看一次。", "本貓先閉眼，看解答再來。", "本貓眯眼，先看解答。", "再看一次解答，本貓等你。"],
+    right: voiced("ohru", ["本貓睜眼看到了，答得好。", "本貓睜眼了，這題答得好。", "本貓睜開眼，這題過了。", "答得好，本貓批准了。"]),
+    wrong: voiced("ohru", ["本貓閉一隻眼，再看一次。", "本貓先閉眼，看解答再來。", "本貓眯眼，先看解答。", "再看一次解答，本貓等你。"]),
   },
   idee: {
-    right: ["圓圓的重點，你吞進肚子裡了。", "這顆重點，圓圓吞下去了。", "圓圓吞下這題，好吃。", "重點圓圓的，你吃下去了。"],
-    wrong: ["把重點再吞一次，圓圓的。", "再吞一次重點，圓圓的。", "再吞一口解答，圓圓的。", "這題先吐出來，再吞一次。"],
+    right: voiced("idee", ["圓圓的重點，你吞進肚子裡了。", "這顆重點，圓圓吞下去了。", "圓圓吞下這題，好吃。", "重點圓圓的，你吃下去了。"]),
+    wrong: voiced("idee", ["把重點再吞一次，圓圓的。", "再吞一次重點，圓圓的。", "再吞一口解答，圓圓的。", "這題先吐出來，再吞一次。"]),
   },
   goose: {
-    right: ["揮翅膀！答對了！", "翅膀揮起來，答對啦！", "翅膀再揮一下，太好了！", "答對啦，鵝鵝飛起來！"],
-    wrong: ["翅膀軟軟的，再試一次！", "翅膀收一收，看解答吧。", "翅膀先放下，看解答。", "軟軟的翅膀，看完再揮。"],
+    right: voiced("goose", ["揮翅膀！答對了！", "翅膀揮起來，答對啦！", "翅膀再揮一下，太好了！", "答對啦，鵝鵝飛起來！"]),
+    wrong: voiced("goose", ["翅膀軟軟的，再試一次！", "翅膀收一收，看解答吧。", "翅膀先放下，看解答。", "軟軟的翅膀，看完再揮。"]),
   },
 };
 
@@ -65,7 +70,7 @@ export const BOSS_RETRY_DETAIL = "章節考要兩顆星，下一章才會打開�
 export function cheerFor(input: { kind: "right" | "wrong"; buddy: BuddyId; questionIndex: number; attempt: number }) {
   if (input.questionIndex % 2 === 0) {
     const lines = BUDDY_CHEER[input.buddy][input.kind];
-    return lines[Math.floor(input.questionIndex / 2) % lines.length];
+    return withCatchphrase(input.buddy, lines[Math.floor(input.questionIndex / 2) % lines.length]);
   }
   const lines = input.kind === "right" ? CORRECT_LINES : WRONG_LINES;
   return lines[(input.attempt * 3 + input.questionIndex) % lines.length];

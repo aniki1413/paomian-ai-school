@@ -443,7 +443,7 @@ for (const width of [360, 390]) {
     await page.getByRole("button", { name: "回到地圖" }).click();
     await openBeat(page, "它會一本正經地講錯", "eyesClosed");
     await waitForPortrait(page, "ohru-eyes-closed.png");
-    await expect(page.getByText("本貓把眼睛閉上。這聽起來不對。")).toBeVisible();
+    await expect(page.getByText("本貓把眼睛閉上。這聽起來不對。喵～")).toBeVisible();
     await shot(page, `ohru-eyes-closed-a6-${width}`);
   });
 

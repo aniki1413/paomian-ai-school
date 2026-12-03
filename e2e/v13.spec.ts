@@ -172,7 +172,7 @@ test("a buddy cheers in their own words", async ({ page }) => {
   await page.getByRole("button", { name: "它是工具，不是新朋友", exact: true }).click();
   await finishScene(page);
   await answerShown(page, true);
-  await expect(page.locator(".quiz-cheer")).toHaveText("揮翅膀！答對了！");
+  await expect(page.locator(".quiz-cheer")).toHaveText("揮翅膀！答對了！矮鵝！");
   await shot(page, "quiz-cheer-goose-360");
 });
 
