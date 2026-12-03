@@ -36,3 +36,16 @@ export function withCatchphrase(id: string, text: string): string {
   if (!speaker || hasCatchphrase(id, text)) return text;
   return `${text}${CATCHPHRASES[speaker]}`;
 }
+
+/**
+ * 把「最後一個字＋語助詞」拆出來，讓畫面用 nowrap 避免「喵」和「～」被拆行。
+ * 沒有語助詞時 tail 是空字串，body 是整句。
+ */
+export function splitCatchphrase(id: string, text: string): { body: string; tail: string } {
+  const speaker = speakerId(id);
+  if (!speaker) return { body: text, tail: "" };
+  const ending = [...ALREADY[speaker]].sort((a, b) => b.length - a.length).find((item) => text.endsWith(item));
+  if (!ending || text.length <= ending.length) return { body: text, tail: "" };
+  const cut = text.length - ending.length - 1;
+  return { body: text.slice(0, cut), tail: text.slice(cut) };
+}

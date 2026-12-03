@@ -155,7 +155,7 @@ test("clearing the first lesson marks the next one", async ({ page }) => {
   await expect(next).toContainText("下一關");
   await expect(next).toContainText("NEW");
   await page.locator(".badge-details summary").click();
-  await expect(page.getByText("作品至少 1 個")).toBeVisible();
+  await expect(page.getByText("發佈過 1 個作品")).toBeVisible();
   await expect(page.locator(".badge-off").first()).toBeVisible();
   await shot(page, "map-next-360");
   await shot(page, "badges-360");

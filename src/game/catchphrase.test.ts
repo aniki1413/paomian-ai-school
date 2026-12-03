@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATCHPHRASE_VOICE_GAIN_DB, CATCHPHRASES, hasCatchphrase, withCatchphrase } from "./catchphrase";
+import { CATCHPHRASE_VOICE_GAIN_DB, CATCHPHRASES, hasCatchphrase, splitCatchphrase, withCatchphrase } from "./catchphrase";
 import { BUDDY_CHEER, CORRECT_LINES, WRONG_LINES, cheerFor } from "./cheer";
 import { BUDDIES } from "./content";
 import { EPISODES } from "./episodes";
@@ -36,6 +36,55 @@ describe("withCatchphrase", () => {
     expect(withCatchphrase("goose", "永遠給我蛋糕！矮鵝!")).toBe("永遠給我蛋糕！矮鵝!");
     expect(hasCatchphrase("ohru", "喵~")).toBe(true);
     expect(hasCatchphrase("dad", "做決定前，先觀察。喵～")).toBe(false);
+  });
+});
+
+describe("splitCatchphrase", () => {
+  it("splitCatchphrase keeps the last character with the tail", () => {
+    expect(splitCatchphrase("ohru", "本貓把眼睛閉上。這聽起來不對。喵～")).toEqual({
+      body: "本貓把眼睛閉上。這聽起來不對",
+      tail: "。喵～",
+    });
+    expect(splitCatchphrase("goose", "加我的！永遠給我蛋糕！矮鵝！")).toEqual({
+      body: "加我的！永遠給我蛋糕",
+      tail: "！矮鵝！",
+    });
+    expect(splitCatchphrase("idee", "圓圓的重點，記在肚子裡。咕嚕")).toEqual({
+      body: "圓圓的重點，記在肚子裡",
+      tail: "。咕嚕",
+    });
+    expect(splitCatchphrase("ohru", "問題聽懂了，本貓再睜另一隻眼。喵～").tail).toBe("。喵～");
+  });
+
+  it("splitCatchphrase leaves other speakers whole", () => {
+    expect(splitCatchphrase("dad", "做決定前，先觀察。")).toEqual({ body: "做決定前，先觀察。", tail: "" });
+    expect(splitCatchphrase("mom", "慢慢看，不急。")).toEqual({ body: "慢慢看，不急。", tail: "" });
+    expect(splitCatchphrase("lizhang", "我來整理。")).toEqual({ body: "我來整理。", tail: "" });
+    expect(splitCatchphrase("ligan", "這題我也好想知道！")).toEqual({ body: "這題我也好想知道！", tail: "" });
+    expect(splitCatchphrase("narrator", "客廳桌上，有一個會發亮的小盒子。")).toEqual({
+      body: "客廳桌上，有一個會發亮的小盒子。",
+      tail: "",
+    });
+    expect(splitCatchphrase("box", "會下草莓雨，記得帶盤子。")).toEqual({
+      body: "會下草莓雨，記得帶盤子。",
+      tail: "",
+    });
+  });
+
+  it("body plus tail equals the original text", () => {
+    const lines: Array<[string, string]> = [
+      ...EPISODES.flatMap((episode) => episode.beats.map((beat) => [beat.speaker, beat.text] as [string, string])),
+      ...BUDDIES.map((buddy) => [buddy.id, buddy.line] as [string, string]),
+      ...Object.entries(BUDDY_CHEER).flatMap(([id, row]) =>
+        [...row.right, ...row.wrong].map((line) => [id, line] as [string, string]),
+      ),
+      ["dad", "做決定前，先觀察。"],
+      ["ohru", "本貓只在看懂的時候睜眼。喵～"],
+    ];
+    for (const [id, text] of lines) {
+      const parts = splitCatchphrase(id, text);
+      expect(parts.body + parts.tail).toBe(text);
+    }
   });
 });
 

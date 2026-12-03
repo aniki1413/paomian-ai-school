@@ -160,7 +160,7 @@ async function playWorkshops(page: Page, width: number) {
 
   await page.getByRole("button", { name: "發佈到成果書架" }).click();
   await page.getByRole("button", { name: "打開成果書架" }).click();
-  await page.getByRole("button", { name: /點心幫手/ }).click();
+  await page.locator(".shelf-open").filter({ hasText: "點心幫手" }).click();
   await expectNoOverflow(page);
   if (width === 360) await shot(page, "06-chat-360");
   await page.getByLabel("跟機器人說").fill("你好呀朋友");
@@ -200,7 +200,7 @@ test.describe("phone widths", () => {
       await page.getByRole("button", { name: "繼續闖關" }).click();
       await dismissSponsor(page);
       await page.getByRole("button", { name: /打開書架/ }).click();
-      await expect(page.getByRole("button", { name: /點心幫手/ })).toBeVisible();
+      await expect(page.locator(".shelf-open").filter({ hasText: "點心幫手" })).toBeVisible();
       if (width === 390) await shot(page, "08-shelf-390");
     });
   }
@@ -238,7 +238,7 @@ for (const width of [360, 390]) {
     const popupPromise = page.waitForEvent("popup");
     await page.getByRole("button", { name: "確定前往" }).click();
     const popup = await popupPromise;
-    expect(popup.url()).toContain("https://www.facebook.com/aniki1313");
+    expect(decodeURIComponent(popup.url())).toContain("https://www.facebook.com/aniki1313");
     await expect(page).not.toHaveURL(/facebook\.com/);
   });
 }
@@ -294,7 +294,7 @@ test("course and chat stay on-device after the network drops", async ({ page }) 
   });
   await page.context().setOffline(true);
   await page.getByRole("button", { name: /打開書架/ }).click();
-  await page.getByRole("button", { name: /點心幫手/ }).click();
+  await page.locator(".shelf-open").filter({ hasText: "點心幫手" }).click();
   await page.getByLabel("跟機器人說").fill("我肚子餓");
   await page.getByRole("button", { name: "送出" }).click();
   await expect(page.getByText("先洗手再吃餅乾")).toBeVisible();

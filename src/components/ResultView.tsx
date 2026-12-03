@@ -11,6 +11,7 @@ import { buzz, playSfx } from "../lib/audio";
 import { useFocusHeading } from "../lib/focus";
 import { Burst } from "./Burst";
 import { Stars } from "./icons";
+import { Spoken } from "./Spoken";
 
 const STAR_CUE: SfxName[] = ["star1", "star2", "star3"];
 
@@ -104,7 +105,9 @@ export function ResultView({
       <p className="kicker">{level?.boss ? "章節考" : "這一關"}</p>
       <div className="result-buddy">
         <img src={characterSrc(buddy.img)} alt="" />
-        <p style={{ margin: 0, fontWeight: 800 }}>{buddy.line}</p>
+        <p style={{ margin: 0, fontWeight: 800 }}>
+          <Spoken who={buddy.id} text={buddy.line} />
+        </p>
       </div>
       <h1 ref={heading} tabIndex={-1} style={{ margin: 0, fontSize: "2rem" }}>
         {copy.headline}

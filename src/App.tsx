@@ -264,7 +264,9 @@ export function App() {
         />
       ) : null}
 
-      {screen.name === "shelf" ? <Bookshelf works={save.works} onBack={() => setScreen({ name: "map" })} /> : null}
+      {screen.name === "shelf" ? (
+        <Bookshelf save={save} onBack={() => setScreen({ name: "map" })} onChange={persist} />
+      ) : null}
 
       {screen.name === "parent" ? <ParentView save={save} onBack={() => setScreen({ name: "map" })} /> : null}
 
