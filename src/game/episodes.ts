@@ -1,3 +1,4 @@
+import { withCatchphrase } from "./catchphrase";
 import type { Emotion, LessonId, Speaker } from "./types";
 
 /**
@@ -30,7 +31,7 @@ function say(
   emotion: Emotion,
   bg: string,
 ): Beat {
-  const beat: Beat = { bg, speaker, text, emotion, durationMs };
+  const beat: Beat = { bg, speaker, text: withCatchphrase(speaker, text), emotion, durationMs };
   if (speaker !== "narrator" && speaker !== "box") beat.audio = "";
   return beat;
 }

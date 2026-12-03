@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { BUDDY_CHEER } from "./cheer";
 import { BUDDIES } from "./content";
 import { EPISODES } from "./episodes";
 import { QUIZZES } from "./quizzes";
@@ -9,27 +10,27 @@ const LINES = [
   "桌上這個會發亮的盒子，是新朋友嗎？",
   "它很會回話，可是不是朋友。它是一種叫 AI 的工具。",
   "朋友會想你、會難過。它沒有心跳，也不會真的喜歡誰。",
-  "圓圓的重點，記在肚子裡：工具，不是朋友。",
+  "圓圓的重點，記在肚子裡：工具，不是朋友。咕嚕",
   "很久以前有人問：隔著一扇門聊天，你分得出對方是人還是機器嗎？",
   "那時候就有 AI 了嗎？",
   "還沒有。那時候只是開始想像：機器能不能模仿思考。",
-  "問題聽懂了，本貓再睜另一隻眼。",
+  "問題聽懂了，本貓再睜另一隻眼。喵～",
   "我寫一則：如果有人說肚子餓，就回答先洗手再吃餅乾。",
-  "加我的！永遠給我蛋糕！",
+  "加我的！永遠給我蛋糕！矮鵝！",
   "規則是人寫的。寫錯，它就跟著錯。沒寫進去的，它也不會突然懂。",
   "做決定前，先觀察。規則要先看清楚，再決定要不要讓它照做。",
   "我們給它看很多杯子和便當盒的照片，請它分類。",
   "如果不小心把便當盒也標成杯子，它下次就會分錯。",
   "它不是真的認識杯子。它只是跟著例子，找相似的樣子。",
-  "資料不好，本貓閉眼。它需要例子，例子也會害它學歪。",
+  "資料不好，本貓閉眼。它需要例子，例子也會害它學歪。喵～",
   "它會說故事，還會幫我想遊戲名字。它好像什麼都知道！",
   "它看過非常多句子，所以很會接話。可是它沒有去過那些地方。",
   "會說話，不代表它親身經歷過。",
   "重點是：它很會接話，但不是一個住在家裡的人。",
   "我問它：明天桃園會不會下雨？它說會下草莓雨，記得帶盤子。",
   "會下草莓雨，記得帶盤子。",
-  "好棒！我要揮翅膀接草莓！",
-  "本貓把眼睛閉上。這聽起來不對。",
+  "好棒！我要揮翅膀接草莓！矮鵝！",
+  "本貓把眼睛閉上。這聽起來不對。喵～",
   "窗外沒有草莓雨。它會一本正經地講錯，答案要再查一次。",
   "我想輸入學校、電話和家裡住址，請它記住我。",
   "等一下。這些是秘密。",
@@ -104,7 +105,7 @@ describe("quizzes and stars", () => {
     expect(explains[0]?.startsWith("不會喔。")).toBe(true);
     expect(explains[4]?.startsWith("不是喔，AI 不是昨天")).toBe(true);
     expect(explains[21]?.startsWith("「會下草莓雨，記得帶盤子」這種話")).toBe(true);
-    expect(explains[32]?.startsWith("下一章要先想好規則")).toBe(true);
+    expect(explains[32]?.startsWith("自己做小機器人前，要先想好規則")).toBe(true);
     expect(explains.join("\n")).not.toContain("演化的路");
     expect(explains.join("\n")).not.toContain("第一句約定：它是工具。");
   });
@@ -124,9 +125,13 @@ describe("quizzes and stars", () => {
       ["lizhang", "里長伯", "姐姐"],
       ["ligan", "里幹事", "妹妹"],
       ["ohru", "OHRU", "貓"],
-      ["idee", "I-DEE", "小恐龍"],
-      ["goose", "I-Goose", "鵝"],
+      ["idee", "I-DEE", "鱷魚"],
+      ["goose", "I-Goose", "天鵝"],
     ]);
     expect(BUDDIES.find((buddy) => buddy.id === "dad")?.line).toBe("做決定前，先觀察。");
+    expect(BUDDIES.find((buddy) => buddy.id === "lizhang")?.line).toBe("來！我幫大家把重點整理好。");
+    expect(BUDDY_CHEER.lizhang.right[0]).toBe("哈，重點整理好了，你全都抓到。");
+    expect(BUDDY_CHEER.lizhang.wrong[0]).toBe("沒關係，我來幫你把重點排一次。");
+    expect(BUDDIES.find((buddy) => buddy.id === "goose")?.line).toBe("答對了我就揮翅膀，還想再搗蛋！矮鵝！");
   });
 });

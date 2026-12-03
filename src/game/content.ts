@@ -1,9 +1,10 @@
+import { withCatchphrase } from "./catchphrase";
 import type { BuddyId, ChapterId, Level } from "./types";
 
 /**
- * 名字、身份與股海 src/game/content.ts 完全一致，不要改字。
+ * 姓名與股海小學堂一致，不改圖檔。圖片檔名對應 public/characters。
+ * 永久個性（以後寫台詞用）：爸爸 泡麵＝正經；媽媽 邪仔＝溫柔；姐姐 里長伯＝活潑；妹妹 里幹事＝古靈精怪；OHRU＝慵懶的貓；I-DEE＝憨厚的鱷魚；I-GOOSE＝搗蛋的天鵝。
  * 泡麵的台詞依 AI 小學堂企劃，改為「做決定前，先觀察。」
- * 圖片檔名對應 public/characters。
  */
 export const BUDDIES: Array<{
   id: BuddyId;
@@ -14,11 +15,11 @@ export const BUDDIES: Array<{
 }> = [
   { id: "dad", name: "泡麵", role: "爸爸", line: "做決定前，先觀察。", img: "dad.png" },
   { id: "mom", name: "邪仔", role: "媽媽", line: "慢慢看，不急著下結論。", img: "mom.png" },
-  { id: "lizhang", name: "里長伯", role: "姐姐", line: "我來幫大家整理重點。", img: "lizhang.png" },
+  { id: "lizhang", name: "里長伯", role: "姐姐", line: "來！我幫大家把重點整理好。", img: "lizhang.png" },
   { id: "ligan", name: "里幹事", role: "妹妹", line: "這題我也好想知道！", img: "ligan.png" },
-  { id: "ohru", name: "OHRU", role: "貓", line: "本貓只在看懂的時候睜眼。", img: "ohru.png" },
-  { id: "idee", name: "I-DEE", role: "小恐龍", line: "圓圓的重點，記在肚子裡。", img: "idee.png" },
-  { id: "goose", name: "I-Goose", role: "鵝", line: "答對了就揮一下翅膀。", img: "goose.png" },
+  { id: "ohru", name: "OHRU", role: "貓", line: withCatchphrase("ohru", "本貓只在看懂的時候睜眼。"), img: "ohru.png" },
+  { id: "idee", name: "I-DEE", role: "鱷魚", line: withCatchphrase("idee", "圓圓的重點，記在肚子裡。"), img: "idee.png" },
+  { id: "goose", name: "I-Goose", role: "天鵝", line: withCatchphrase("goose", "答對了我就揮翅膀，還想再搗蛋！"), img: "goose.png" },
 ];
 
 export const CHAPTERS: Array<{
