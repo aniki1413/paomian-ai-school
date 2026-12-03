@@ -11,10 +11,11 @@ import { canFinishWorkshop, publishDraft, type ChatStats } from "./game/bot";
 import { levelById, nextLevelId } from "./game/content";
 import { episodeById } from "./game/episodes";
 import { QUIZZES } from "./game/quizzes";
-import { emptySave, levelOpen, loadSave, writeSave } from "./game/save";
+import { newlyUnlocked } from "./game/progress";
+import { chapterOpen, emptySave, levelOpen, loadSave, writeSave } from "./game/save";
 import { offerSponsor, type SponsorAd } from "./game/sponsor";
 import { quizPoints, starsForQuiz, starsForWorkshop, workshopPoints } from "./game/stars";
-import type { LessonId, SaveV1, WorkshopId } from "./game/types";
+import type { LessonId, LevelId, SaveV1, WorkshopId } from "./game/types";
 
 type Screen =
   | { name: "title" }
@@ -29,6 +30,8 @@ export function App() {
   const [save, setSave] = useState<SaveV1 | null>(null);
   const [screen, setScreen] = useState<Screen>({ name: "title" });
   const [ad, setAd] = useState<SponsorAd | null>(null);
+  const [freshIds, setFreshIds] = useState<LevelId[]>([]);
+  const [chapterTwoBanner, setChapterTwoBanner] = useState(false);
 
   useEffect(() => {
     setSave(loadSave());
@@ -39,6 +42,17 @@ export function App() {
   function persist(next: SaveV1) {
     setSave(next);
     writeSave(next);
+  }
+
+  function noteUnlocks(before: SaveV1, after: SaveV1) {
+    setFreshIds(newlyUnlocked(before, after));
+    if (!chapterOpen(before, "b") && chapterOpen(after, "b")) setChapterTwoBanner(true);
+  }
+
+  function leaveMap(next: Screen) {
+    setFreshIds([]);
+    setChapterTwoBanner(false);
+    setScreen(next);
   }
 
   function withStars(base: SaveV1, id: string, stars: number, points: number): SaveV1 {
@@ -96,10 +110,20 @@ export function App() {
           onBuddy={(id) => persist({ ...save, buddy: id })}
           onToggleMute={() => persist({ ...save, muted: !save.muted })}
           onToggleHaptics={() => persist({ ...save, haptics: save.haptics === false })}
-          onReset={() => persist(emptySave())}
-          onBack={() => setScreen({ name: "title" })}
-          onPlay={(id) => openLevel(id)}
-          onShelf={() => setScreen({ name: "shelf" })}
+          onReset={() => {
+            setFreshIds([]);
+            setChapterTwoBanner(false);
+            persist(emptySave());
+          }}
+          onBack={() => leaveMap({ name: "title" })}
+          onPlay={(id) => {
+            setFreshIds([]);
+            setChapterTwoBanner(false);
+            openLevel(id);
+          }}
+          onShelf={() => leaveMap({ name: "shelf" })}
+          freshIds={freshIds}
+          chapterTwoBanner={chapterTwoBanner}
         />
       ) : null}
 
@@ -132,6 +156,7 @@ export function App() {
             const stars = starsForQuiz(correct, total);
             const points = quizPoints(correct, stars);
             const next = withStars(save, quizId, stars, points);
+            noteUnlocks(save, next);
             persist(next);
             setScreen({
               name: "result",
@@ -169,6 +194,7 @@ export function App() {
               );
               if (!duplicate) next = { ...next, works: [...save.works, card] };
             }
+            noteUnlocks(save, next);
             persist(next);
             setScreen({
               name: "result",

@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BUDDIES, CHAPTERS, MAX_STARS, characterSrc, levelsIn } from "../game/content";
 import { MAP_BEST_STAR_NOTE } from "../game/feedback";
+import { nextLevelToPlay } from "../game/progress";
 import { chapterOpen, levelOpen, sumPoints, sumStars } from "../game/save";
-import type { BuddyId, SaveV1 } from "../game/types";
+import type { BuddyId, LevelId, SaveV1 } from "../game/types";
 import { hapticsSupported, playSfx } from "../lib/audio";
+import { usePrefersReducedMotion } from "../lib/motion";
 import { BackIcon, LockIcon, Stars, VolumeIcon } from "./icons";
 
 export function MapScreen({
@@ -15,6 +17,8 @@ export function MapScreen({
   onBack,
   onPlay,
   onShelf,
+  freshIds = [],
+  chapterTwoBanner = false,
 }: {
   save: SaveV1;
   onBuddy: (id: BuddyId) => void;
@@ -24,11 +28,28 @@ export function MapScreen({
   onBack: () => void;
   onPlay: (id: string) => void;
   onShelf: () => void;
+  freshIds?: LevelId[];
+  chapterTwoBanner?: boolean;
 }) {
   const [armReset, setArmReset] = useState(false);
   const buddy = BUDDIES.find((item) => item.id === save.buddy) ?? BUDDIES[0];
   const canVibrate = hapticsSupported();
   const hapticsOn = save.haptics !== false;
+  const nextId = nextLevelToPlay(save);
+  const reduced = usePrefersReducedMotion();
+
+  useEffect(() => {
+    if (!nextId || nextId === "a1") return;
+    document.querySelector(`[data-level="${nextId}"]`)?.scrollIntoView({
+      block: "center",
+      behavior: reduced ? "auto" : "smooth",
+    });
+  }, [nextId, reduced]);
+
+  useEffect(() => {
+    if (freshIds.length === 0) return;
+    playSfx("unlock", { muted: save.muted });
+  }, []);
   return (
     <section className="page stack">
       <header className="topbar">
@@ -65,23 +86,26 @@ export function MapScreen({
         {MAP_BEST_STAR_NOTE}
       </p>
 
-      <div className="buddy-grid">
-        {BUDDIES.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={item.id === save.buddy ? "buddy-pick on" : "buddy-pick"}
-            aria-pressed={item.id === save.buddy}
-            onClick={() => {
-              playSfx("tap", { muted: save.muted });
-              onBuddy(item.id);
-            }}
-          >
-            <img src={characterSrc(item.img)} alt="" />
-            <span className="name-script">{item.name}</span>
-          </button>
-        ))}
-      </div>
+      <details className="buddy-details">
+        <summary>換學伴 · 目前是 {buddy.name}</summary>
+        <div className="buddy-grid">
+          {BUDDIES.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={item.id === save.buddy ? "buddy-pick on" : "buddy-pick"}
+              aria-pressed={item.id === save.buddy}
+              onClick={() => {
+                playSfx("tap", { muted: save.muted });
+                onBuddy(item.id);
+              }}
+            >
+              <img src={characterSrc(item.img)} alt="" />
+              <span className="name-script">{item.name}</span>
+            </button>
+          ))}
+        </div>
+      </details>
 
       {CHAPTERS.map((chapter) => {
         const open = chapterOpen(save, chapter.id);
@@ -89,6 +113,7 @@ export function MapScreen({
         const cleared = levels.filter((level) => (save.levels[level.id]?.stars ?? 0) > 0).length;
         return (
           <article key={chapter.id} className="sticker" style={{ padding: "0.9rem", opacity: open ? 1 : 0.72 }}>
+            {chapter.id === "b" && chapterTwoBanner ? <p className="chapter-banner">第二章打開了！</p> : null}
             <p className="kicker">
               {chapter.index} {open ? "" : "尚未解鎖"}
             </p>
@@ -105,13 +130,16 @@ export function MapScreen({
               {levels.map((level) => {
                 const unlocked = levelOpen(save, level);
                 const stars = save.levels[level.id]?.stars ?? 0;
+                const isNext = level.id === nextId;
+                const isFresh = freshIds.includes(level.id);
                 return (
                   <button
                     key={level.id}
                     type="button"
-                    className="choice"
+                    className={["choice", isNext ? "next" : "", isFresh ? "fresh" : ""].filter(Boolean).join(" ")}
                     disabled={!unlocked}
                     data-stars={stars}
+                    data-level={level.id}
                     aria-label={level.title}
                     onClick={() => onPlay(level.id)}
                   >
@@ -119,6 +147,8 @@ export function MapScreen({
                       <span className="level-name">
                         {level.title}
                         {level.boss ? " · 章節考" : ""}
+                        {isNext ? <span className="next-tag"> ▶ 下一關</span> : null}
+                        {isFresh ? <span className="fresh-tag"> NEW</span> : null}
                       </span>
                       {unlocked ? null : <LockIcon />}
                     </span>
@@ -173,7 +203,7 @@ export function MapScreen({
         </div>
       </article>
 
-      <div className="row" style={{ justifyContent: "space-between" }}>
+      <div className="row reset-row" style={{ justifyContent: "space-between" }}>
         <p className="muted" style={{ margin: 0, fontSize: "0.85rem", fontWeight: 700 }}>
           版權 2026 泡麵勲
         </p>
@@ -186,7 +216,7 @@ export function MapScreen({
               setArmReset(false);
             }}
           >
-            確定重設
+            重設會清掉星星、徽章，還有你做的機器人。再按一次才會重設。
           </button>
         ) : (
           <button type="button" className="btn-ghost" onClick={() => setArmReset(true)}>
