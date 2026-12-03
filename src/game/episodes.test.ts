@@ -104,7 +104,7 @@ describe("quizzes and stars", () => {
     expect(explains[0]?.startsWith("不會喔。")).toBe(true);
     expect(explains[4]?.startsWith("不是喔，AI 不是昨天")).toBe(true);
     expect(explains[21]?.startsWith("「會下草莓雨，記得帶盤子」這種話")).toBe(true);
-    expect(explains[32]?.startsWith("下一章要先想好規則")).toBe(true);
+    expect(explains[32]?.startsWith("自己做小機器人前，要先想好規則")).toBe(true);
     expect(explains.join("\n")).not.toContain("演化的路");
     expect(explains.join("\n")).not.toContain("第一句約定：它是工具。");
   });
