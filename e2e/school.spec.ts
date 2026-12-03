@@ -101,6 +101,9 @@ async function playAllLessons(page: Page, width: number) {
       await expectOneLine(page.locator(".screen-title"));
       await shot(page, "04-quiz-360");
     }
+    if (id === "a1") {
+      await expect(page.locator(".kicker").first()).not.toContainText("沒有配音");
+    }
     await aceQuiz(page, id);
     await page.getByRole("button", { name: "下一關" }).click();
   }
@@ -645,6 +648,7 @@ test("b2 previews one sentence in three tones", async ({ page }) => {
     },
   });
   await page.getByRole("button", { name: "寫一張個性卡片", exact: true }).click();
+  await expect(page.locator(".kicker").first()).not.toContainText("沒有配音");
   await expect(page.getByText("同一句話，三種說法")).toBeVisible();
   await expect(page.getByText("嗯嗯，記得帶傘喔～ 🌸")).toBeVisible();
   await expect(page.getByText("報告，記得帶傘。以上。 📋")).toBeVisible();
