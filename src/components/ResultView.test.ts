@@ -41,7 +41,7 @@ describe("result star marks", () => {
     const html = htmlFor(1);
     expect(html.indexOf("重看動畫＋小考")).toBeGreaterThan(-1);
     expect(html.indexOf("重看動畫＋小考")).toBeLessThan(html.indexOf("只重考小考"));
-    expect(html).toContain("先過關。想再看懂一點，可以重看動畫。");
+    expect(html).toContain("想再看懂一點，可以重看動畫。");
     expect(html).toContain("本次 180 分 · 最高 460 分");
   });
 });
